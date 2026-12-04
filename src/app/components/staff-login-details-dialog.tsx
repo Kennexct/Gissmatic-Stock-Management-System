@@ -6,6 +6,9 @@ import {
 } from "./ui/dialog";
 import { toast } from "sonner";
 
+/** Production address staff sign in at, shared in the copied message. */
+export const LOGIN_URL = "https://gissmatic.vercel.app";
+
 export interface StaffLoginDetails {
   name: string;
   email: string;
@@ -16,7 +19,7 @@ export interface StaffLoginDetails {
 /** The message an admin pastes into WhatsApp, email or chat for the new staff member. */
 export function formatLoginDetails(d: StaffLoginDetails, loginUrl: string): string {
   return [
-    `Hi ${d.name}, your Gissmatic account is ready.`,
+    `Hi ${d.name}, your Inventory account at Gissmatic is ready.`,
     `Login: ${loginUrl}`,
     `Email: ${d.email}`,
     `Temporary password: ${d.tempPassword}`,
@@ -60,7 +63,7 @@ export function StaffLoginDetailsDialog({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState<CopiedKey>(null);
-  const loginUrl = typeof window !== "undefined" ? window.location.origin : "";
+  const loginUrl = LOGIN_URL;
 
   useEffect(() => {
     if (!copied) return;
