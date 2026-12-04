@@ -209,7 +209,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
 
         <DialogFooter>
           <Button variant="outline" className="rounded-xl" onClick={onClose}>Cancel</Button>
-          <Button className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={handleSave}>
+          <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleSave}>
             <Plus className="w-4 h-4 mr-1.5" />Create Product
           </Button>
         </DialogFooter>
@@ -222,7 +222,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
         title="Discard Changes?"
         description="You have unsaved product details. Are you sure you want to exit? Your progress will be lost."
         confirmLabel="Discard & Exit"
-        confirmStyle={{ background: "linear-gradient(135deg, #ef4444, #b91c1c)" }}
+        confirmStyle={{ background: "#dc2626" }}
         icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
       />
     </Dialog>
@@ -471,7 +471,7 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
             <Button variant="outline" className="rounded-xl" onClick={onClose}>Cancel</Button>
             <Button
               className="rounded-xl text-white"
-              style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+              style={{ background: "#0a1565" }}
               onClick={handleSave}
             >
               <Pencil className="w-4 h-4 mr-1.5" />Save Changes
@@ -722,7 +722,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
               onClick={handleImport}
               disabled={!canConfirm}
               className="rounded-xl text-white min-w-[140px]"
-              style={{ background: canConfirm ? "linear-gradient(135deg, #0a1565, #1229b3)" : "#e2e8f0" }}
+              style={{ background: canConfirm ? "#0a1565" : "#e2e8f0" }}
             >
               {isProcessing ? "Processing..." : `Import ${validRows.length} Items`}
             </Button>
@@ -820,7 +820,7 @@ export function Inventory() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff]/90 backdrop-blur-md -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 style={{ color: "#0a1565" }}>Inventory</h1>
           <p className="text-slate-500 text-sm mt-0.5">
@@ -858,7 +858,7 @@ export function Inventory() {
             <Button
               onClick={() => setIsAddOpen(true)}
               className="rounded-xl gap-2 text-white"
-              style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+              style={{ background: "#0a1565" }}
             >
               <Plus className="w-4 h-4" />Add New Product
             </Button>
@@ -1320,7 +1320,7 @@ export function Inventory() {
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setConfirmConfig(null)}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={() => {
+            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={() => {
               if (confirmConfig) {
                 confirmConfig.onConfirm();
                 setConfirmConfig(null);

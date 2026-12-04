@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Lock, Mail, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff, AlertCircle, ScanBarcode, BarChart3, Users, FileSpreadsheet } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -71,10 +71,8 @@ export function Login() {
       {/* Left brand panel */}
       <div
         className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #070e42 0%, #0a1565 40%, #0d5c1a 80%, #16c60c 100%)" }}
+        style={{ background: "#0a1565" }}
       >
-        {/* Background noise/texture */}
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 25% 25%, #16c60c 0%, transparent 50%), radial-gradient(circle at 75% 75%, #1229b3 0%, transparent 50%)" }} />
 
         {/* Logo */}
         <div className="relative z-10">
@@ -95,20 +93,20 @@ export function Login() {
 
           <div className="grid grid-cols-2 gap-3 max-w-sm">
             {[
-              { label: "Barcode Scanning", icon: "📷" },
-              { label: "Real-time Reports", icon: "📊" },
-              { label: "Customer Tracking", icon: "👥" },
-              { label: "PDF / Excel Export", icon: "📁" },
+              { label: "Barcode Scanning", Icon: ScanBarcode },
+              { label: "Live Reports", Icon: BarChart3 },
+              { label: "Customer Tracking", Icon: Users },
+              { label: "PDF / Excel Export", Icon: FileSpreadsheet },
             ].map((f) => (
-              <div key={f.label} className="flex items-center gap-2.5 bg-white/8 rounded-xl px-3 py-2.5 border border-white/10">
-                <span className="text-lg">{f.icon}</span>
+              <div key={f.label} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 border border-white/15">
+                <f.Icon className="w-4 h-4 text-[#16c60c] shrink-0" aria-hidden="true" />
                 <span className="text-white/80 text-sm">{f.label}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <p className="relative z-10 text-white/30 text-sm">© 2026 GISSMATIC Automatisierung</p>
+        <p className="relative z-10 text-white/50 text-sm">© {new Date().getFullYear()} GISSMATIC Automatisierung</p>
       </div>
 
       {/* Right login panel */}
@@ -159,15 +157,15 @@ export function Login() {
                     onChange={(e) => { setPassword(e.target.value); setError(""); }}
                     className="pl-10 pr-10 h-11 bg-white border-slate-200 rounded-xl focus:border-[#0a1565]"
                   />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
               {error && (
-                <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl border border-red-100 flex items-center gap-2">
-                  <span>⚠</span>{error}
+                <div role="alert" className="bg-red-50 text-red-700 text-sm p-3 rounded-xl border border-red-100 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />{error}
                 </div>
               )}
 
@@ -175,7 +173,7 @@ export function Login() {
                 type="submit"
                 disabled={isLoading}
                 className="w-full h-11 rounded-xl text-white font-semibold transition-all"
-                style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+                style={{ background: "#0a1565" }}
               >
                 {isLoading ? (
                   <div className="flex items-center gap-2">
@@ -204,23 +202,23 @@ export function Login() {
                     onChange={(e) => { setNewPassword(e.target.value); setError(""); }}
                     className="pl-10 pr-10 h-11 bg-white border-slate-200 rounded-xl focus:border-[#0a1565]"
                   />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
               {error && (
-                <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl border border-red-100 flex items-center gap-2">
-                  <span>⚠</span>{error}
+                <div role="alert" className="bg-red-50 text-red-700 text-sm p-3 rounded-xl border border-red-100 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />{error}
                 </div>
               )}
 
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 rounded-xl text-white font-semibold transition-all"
-                style={{ background: "linear-gradient(135deg, #16c60c, #0d9904)" }}
+                className="w-full h-11 rounded-xl font-semibold transition-all"
+                style={{ background: "#16c60c", color: "#070e42" }}
               >
                 {isLoading ? "Saving..." : "Save & Continue"}
               </Button>

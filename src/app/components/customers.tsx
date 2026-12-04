@@ -63,12 +63,12 @@ export function Customers() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff]/90 backdrop-blur-md -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 style={{ color: "#0a1565" }}>Customers</h1>
           <p className="text-slate-500 text-sm mt-0.5">{customers.length} registered customer{customers.length !== 1 ? "s" : ""}</p>
         </div>
-        <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}>
+        <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white" style={{ background: "#0a1565" }}>
           <UserPlus className="w-4 h-4" />Add Customer
         </Button>
       </div>
@@ -275,7 +275,7 @@ export function Customers() {
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => { setIsAddModalOpen(false); setFormData({ name: "", email: "", phone: "", address: "", country: "" }); }}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={handleAddCustomer}>Add Customer</Button>
+            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleAddCustomer}>Add Customer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

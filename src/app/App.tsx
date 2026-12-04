@@ -11,6 +11,7 @@ import { Suppliers } from "./components/suppliers";
 import { Reports } from "./components/reports";
 import { Customers } from "./components/customers";
 import { Toaster } from "sonner";
+import { AlertTriangle } from "lucide-react";
 import { LandingPage } from "./public/LandingPage";
 
 // ── Error Boundary ──────────────────────────────────────────────────
@@ -39,9 +40,9 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: "#f0f5ff" }}>
-          <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center" style={{ background: "#fff1f2" }}>
-              <span className="text-2xl">⚠️</span>
+          <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
+            <div className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center" style={{ background: "#fff1f2" }}>
+              <AlertTriangle className="w-6 h-6 text-red-600" aria-hidden="true" />
             </div>
             <h2 className="text-xl font-semibold" style={{ color: "#0a1565" }}>Something went wrong</h2>
             <p className="text-slate-500 text-sm">
@@ -58,7 +59,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
             <button
               onClick={() => window.location.reload()}
               className="w-full py-2.5 rounded-xl text-white font-semibold transition-all"
-              style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+              style={{ background: "#0a1565" }}
             >
               Reload Application
             </button>
@@ -80,7 +81,10 @@ function AppContent() {
   if (!authReady) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#f0f5ff" }}>
-        <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-[#0a1565] animate-spin" aria-label="Loading" />
+        <div className="flex flex-col items-center gap-3" role="status">
+          <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-[#0a1565] animate-spin" aria-hidden="true" />
+          <p className="text-sm text-slate-500">Checking your session…</p>
+        </div>
       </div>
     );
   }
