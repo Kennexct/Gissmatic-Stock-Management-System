@@ -16,6 +16,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "./ui/dialog";
 import { useAuth } from "./auth-context";
+import { StaffLoginDetailsDialog, StaffLoginDetails } from "./staff-login-details-dialog";
 import { useCrudProgress } from "./crud-progress";
 import { UserRole, User as UserType, UserPermissions } from "../../lib/types";
 import { toast } from "sonner";
@@ -235,6 +236,7 @@ export function Settings() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [createdLogin, setCreatedLogin] = useState<StaffLoginDetails | null>(null);
   const [userToDelete, setUserToDelete] = useState<UserType | null>(null);
   const [staffForm, setStaffForm] = useState({ name: "", email: "", role: "viewer" as UserRole });
   const [isCreating, setIsCreating] = useState(false);
@@ -357,10 +359,12 @@ export function Settings() {
       crud.completeOperation(opId, `Staff "${staffForm.name}" created`);
       // Show the temporary password to the admin so they can share it with the new staff member
       if (result.tempPassword) {
-        toast.success(
-          `Staff created! Temporary password: ${result.tempPassword} — Please share this securely. They will be required to change it on first login.`,
-          { duration: 15000 }
-        );
+        setCreatedLogin({
+          name: staffForm.name.trim(),
+          email: staffForm.email.trim(),
+          role: staffForm.role,
+          tempPassword: result.tempPassword,
+        });
       }
       setIsCreateModalOpen(false);
       setStaffForm({ name: "", email: "", role: "viewer" });
@@ -811,6 +815,9 @@ export function Settings() {
         )}
         </div>
       </div>
+
+      {/* Login details for the staff member just created */}
+      <StaffLoginDetailsDialog details={createdLogin} onClose={() => setCreatedLogin(null)} />
 
       {/* Create Staff Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
