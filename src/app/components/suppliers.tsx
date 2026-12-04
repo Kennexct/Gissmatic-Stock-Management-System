@@ -112,18 +112,18 @@ export function Suppliers() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2" style={{ color: "#0a1565" }}>
-            <Truck className="h-7 w-7" style={{ color: "#16c60c" }} />
+          <h1 className="flex items-center gap-2 text-primary">
+            <Truck className="h-7 w-7 text-brand" />
             Suppliers
           </h1>
-          <p className="text-slate-500 text-sm mt-0.5">{suppliers.length} supplier{suppliers.length !== 1 ? "s" : ""} registered</p>
+          <p className="text-muted-foreground text-sm mt-0.5">{suppliers.length} supplier{suppliers.length !== 1 ? "s" : ""} registered</p>
         </div>
         <Button
           onClick={() => setIsAddModalOpen(true)}
           className="rounded-xl gap-2 text-white"
-          style={{ background: "#0a1565" }}
+          style={{ background: "var(--primary)" }}
         >
           <Plus className="w-4 h-4" />Add Supplier
         </Button>
@@ -131,7 +131,7 @@ export function Suppliers() {
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search by name, email or country…"
           value={searchQuery}
@@ -143,7 +143,7 @@ export function Suppliers() {
       {/* Supplier Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         {filteredSuppliers.length === 0 ? (
-          <div className="col-span-full bg-white rounded-2xl border border-slate-100 shadow-sm py-16 text-center text-slate-400">
+          <div className="col-span-full bg-white rounded-2xl border border-slate-100 shadow-sm py-16 text-center text-muted-foreground">
             <Truck className="w-10 h-10 mx-auto mb-2 opacity-20" />
             <p>{searchQuery ? `No suppliers matching "${searchQuery}"` : "No suppliers found. Add your first supplier."}</p>
           </div>
@@ -155,15 +155,15 @@ export function Suppliers() {
                   <div className="flex items-center gap-3">
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: "#0a156514" }}
+                      style={{ background: "var(--primary-soft)" }}
                     >
-                      <span className="font-bold" style={{ color: "#0a1565" }}>
+                      <span className="font-bold text-primary">
                         {supplier.name.charAt(0).toUpperCase()}
                       </span>
                     </div>
                     <div>
                       <p className="font-semibold text-slate-900">{supplier.name}</p>
-                      <p className="text-xs text-slate-400 flex items-center gap-1">
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <Calendar className="w-3 h-3" />{formatDate(supplier.createdAt)}
                       </p>
                     </div>
@@ -171,7 +171,7 @@ export function Suppliers() {
                   <button
                     onClick={() => openEdit(supplier)}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors hover:shadow-sm border"
-                    style={{ background: "#f0f5ff", color: "#0a1565", borderColor: "#c7d5ff" }}
+                    style={{ background: "var(--background)", color: "var(--primary)", borderColor: "var(--primary-border)" }}
                     title="Edit supplier"
                   >
                     <Pencil className="w-3 h-3" />Edit
@@ -180,22 +180,22 @@ export function Suppliers() {
 
                 <div className="space-y-2 pt-1 border-t border-slate-100">
                   <div className="flex items-center gap-2">
-                    <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span className="text-sm text-slate-600 truncate">{supplier.email}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <Phone className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span className="text-sm text-slate-600">{supplier.phone}</span>
                   </div>
                   {supplier.address && (
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                       <span className="text-sm text-slate-600 truncate">{supplier.address}</span>
                     </div>
                   )}
                   {supplier.country && (
                     <div className="flex items-center gap-2">
-                      <Globe className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <Globe className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                       <span className="text-sm text-slate-600">{supplier.country}</span>
                     </div>
                   )}
@@ -218,7 +218,7 @@ export function Suppliers() {
             <Button variant="outline" className="rounded-xl" onClick={() => { setIsAddModalOpen(false); setFormData(emptyForm); }}>
               Cancel
             </Button>
-            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleAddSupplier}>
+            <Button className="rounded-xl text-white bg-primary" onClick={handleAddSupplier}>
               Add Supplier
             </Button>
           </DialogFooter>
@@ -230,8 +230,8 @@ export function Suppliers() {
         <DialogContent className="max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#0a156515" }}>
-                <Pencil className="w-4 h-4" style={{ color: "#0a1565" }} />
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary-soft">
+                <Pencil className="w-4 h-4 text-primary" />
               </div>
               Edit Supplier
             </DialogTitle>
@@ -242,7 +242,7 @@ export function Suppliers() {
             <Button variant="outline" className="rounded-xl" onClick={() => { setEditingSupplier(null); setEditForm(emptyForm); }}>
               Cancel
             </Button>
-            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleEditSupplier}>
+            <Button className="rounded-xl text-white bg-primary" onClick={handleEditSupplier}>
               Save Changes
             </Button>
           </DialogFooter>

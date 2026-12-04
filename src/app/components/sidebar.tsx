@@ -79,7 +79,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
           isMinimized ? "lg:w-16" : "lg:w-64",
           "w-64"
         )}
-        style={{ background: "#0a1565" }}
+        style={{ background: "var(--primary)" }}
         aria-label="Main navigation"
       >
         {/* Logo / Branding */}
@@ -92,7 +92,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
               {!isMinimized && (
                 <div>
                   <p className="text-white font-semibold tracking-wide text-sm">GISSMATIC</p>
-                  <p className="text-[#16c60c]/70 text-xs">Automatisierung</p>
+                  <p className="text-brand/70 text-xs">Automatisierung</p>
                 </div>
               )}
             </div>
@@ -145,10 +145,10 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
                   "w-full flex items-center gap-3 rounded-xl transition-all duration-150 text-left group",
                   isMinimized ? "px-0 py-2.5 justify-center" : "px-3 py-2.5",
                   isActive
-                    ? "text-[#070e42] font-semibold"
+                    ? "text-brand-foreground font-semibold"
                     : "text-white/60 hover:bg-white/[0.06] hover:text-white"
                 )}
-                style={isActive ? { background: "#16c60c" } : {}}
+                style={isActive ? { background: "var(--brand)" } : {}}
               >
                 <Icon className="w-4.5 h-4.5 shrink-0" />
                 {!isMinimized && <span className="text-sm flex-1">{link.label}</span>}
@@ -169,10 +169,10 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
                   "w-full flex items-center gap-3 rounded-xl transition-all duration-150 text-left",
                   isMinimized ? "px-0 py-2.5 justify-center" : "px-3 py-2.5",
                   currentPage === "settings"
-                    ? "text-[#070e42] font-semibold"
+                    ? "text-brand-foreground font-semibold"
                     : "text-white/60 hover:bg-white/[0.06] hover:text-white"
                 )}
-                style={currentPage === "settings" ? { background: "#16c60c" } : {}}
+                style={currentPage === "settings" ? { background: "var(--brand)" } : {}}
               >
                 <Settings className="w-4.5 h-4.5 shrink-0" />
                 {!isMinimized && <span className="text-sm flex-1">Settings</span>}
@@ -186,12 +186,12 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
           {!isMinimized ? (
             <>
               <div className="px-3 py-2.5 rounded-xl bg-white/[0.05] mb-2 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style={{ background: "#16c60c26" }}>
-                  <span className="text-[#16c60c] text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
+                <div className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center bg-brand-soft">
+                  <span className="text-brand text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-white text-sm font-medium truncate">{currentUser?.name}</p>
-                  <span className="text-xs px-1.5 py-0.5 rounded-md font-medium" style={{ background: "#16c60c20", color: "#16c60c" }}>
+                  <span className="text-xs px-1.5 py-0.5 rounded-md font-medium bg-brand-soft text-brand">
                     {roleLabel[currentUser?.role || "viewer"]}
                   </span>
                 </div>
@@ -206,8 +206,8 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
             </>
           ) : (
             <div className="flex flex-col items-center gap-2">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "#16c60c26" }}>
-                <span className="text-[#16c60c] text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-brand-soft">
+                <span className="text-brand text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
               </div>
               <button
                 onClick={logout}
@@ -228,7 +228,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
         aria-label="Open menu"
         aria-expanded={isOpen}
         className="lg:hidden fixed top-4 left-4 z-30 w-11 h-11 rounded-xl flex items-center justify-center shadow-md"
-        style={{ background: "#0a1565" }}
+        style={{ background: "var(--primary)" }}
       >
         <Menu className="w-5 h-5 text-white" />
       </button>

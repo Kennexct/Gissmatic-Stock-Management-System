@@ -35,19 +35,19 @@ export function useQuickActions() {
 // ─── Shared Product Card ─────────────────────────────────────────
 function ProductCard({ product }: { product: Product }) {
   return (
-    <div className="rounded-xl p-3 border" style={{ background: "#f0f5ff", borderColor: "#c7d5ff" }}>
+    <div className="rounded-xl p-3 border bg-background border-primary-border">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-semibold text-sm" style={{ color: "#0a1565" }}>{product.name}</p>
-          <p className="text-xs text-slate-500 font-mono mt-0.5">{product.partNumber}</p>
-          <p className="text-xs text-slate-500 mt-0.5">{product.category} · {product.supplierName}</p>
+          <p className="font-semibold text-sm text-primary">{product.name}</p>
+          <p className="text-xs text-muted-foreground font-mono mt-0.5">{product.partNumber}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{product.category} · {product.supplierName}</p>
         </div>
         <div className="text-right shrink-0">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold"
-            style={{ background: product.trackingType === "SN" ? "#f0f5ff" : "#f0fff4", color: product.trackingType === "SN" ? "#0a1565" : "#0d6604" }}>
+            style={{ background: product.trackingType === "SN" ? "var(--background)" : "var(--success-soft)", color: product.trackingType === "SN" ? "var(--primary)" : "var(--success)" }}>
             {product.trackingType === "SN" ? "Serial No." : "Qty"}
           </span>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {product.trackingType === "SN"
               ? `${product.serialNumbers.length} SN${product.serialNumbers.length !== 1 ? "s" : ""} available`
               : `${product.quantity} units`}
@@ -79,7 +79,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, description, co
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" className="rounded-xl" onClick={onClose}>Cancel</Button>
-          <Button className="rounded-xl text-white" style={confirmStyle || { background: "#0a1565" }} onClick={() => { onConfirm(); onClose(); }}>
+          <Button className="rounded-xl text-white" style={confirmStyle || { background: "var(--primary)" }} onClick={() => { onConfirm(); onClose(); }}>
             {confirmLabel}
           </Button>
         </DialogFooter>
@@ -460,7 +460,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 <button
                   onClick={() => { setIsFreezeListOpen(true); setIsFabExpanded(false); }}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-medium text-white relative"
-                  style={{ background: "#075985" }}
+                  style={{ background: "var(--info-strong)" }}
                 >
                   <List className="w-4 h-4" />Freeze List
                   <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center bg-red-500 text-white">{frozenStocks.length}</span>
@@ -470,7 +470,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 <button
                   onClick={() => { setIsFreezeOpen(true); resetFreeze(); setIsFabExpanded(false); }}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-semibold text-white"
-                  style={{ background: "#0369a1" }}
+                  style={{ background: "var(--info)" }}
                 >
                   <Snowflake className="w-4 h-4" />Freeze Stock
                 </button>
@@ -479,7 +479,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 <button
                   onClick={() => { setIsOutOpen(true); resetOut(); setIsFabExpanded(false); }}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-semibold"
-                  style={{ background: "#16c60c", color: "#070e42" }}
+                  style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
                 >
                   <ArrowUpFromLine className="w-4 h-4" />Out Stock
                 </button>
@@ -487,7 +487,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               {canAdd && (
                 <button
                   onClick={() => { setIsAddOpen(true); resetAdd(); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0a1565] text-white shadow-lg hover:bg-[#070e42] transition-all whitespace-nowrap text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white shadow-lg hover:bg-brand-foreground transition-all whitespace-nowrap text-sm font-medium"
                 >
                   <Plus className="w-4 h-4" />Add Stock
                 </button>
@@ -500,7 +500,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             <button
               onClick={() => setIsFreezeListOpen(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl shadow-lg text-white text-xs font-semibold"
-              style={{ background: "#075985" }}
+              style={{ background: "var(--info-strong)" }}
             >
               <Snowflake className="w-3.5 h-3.5" />
               {frozenStocks.length} Frozen
@@ -512,10 +512,10 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             aria-label={isFabExpanded ? "Close quick actions" : "Open quick actions"}
             aria-expanded={isFabExpanded}
             className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-colors"
-            style={{ background: isFabExpanded ? "#0a1565" : "#16c60c" }}
+            style={{ background: isFabExpanded ? "var(--primary)" : "var(--brand)" }}
             title="Quick Actions"
           >
-            {isFabExpanded ? <ChevronDown className="w-6 h-6 text-white" aria-hidden="true" /> : <ChevronUp className="w-6 h-6 text-[#070e42]" aria-hidden="true" />}
+            {isFabExpanded ? <ChevronDown className="w-6 h-6 text-white" aria-hidden="true" /> : <ChevronUp className="w-6 h-6 text-brand-foreground" aria-hidden="true" />}
           </button>
         </div>
       )}
@@ -529,7 +529,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#0a1565" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary">
                 <ArrowDownToLine className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -584,7 +584,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                     {addSnList.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mt-1">
                         {addSnList.map((sn) => (
-                          <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono" style={{ background: "#f0fff4", color: "#0d6604", border: "1px solid #bbf7d0" }}>
+                          <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-success-soft text-success border border-success-border">
                             {sn}
                             <button onClick={() => setAddSnList(addSnList.filter((s) => s !== sn))} className="ml-0.5 hover:text-red-500"><X className="w-3 h-3" /></button>
                           </span>
@@ -592,7 +592,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                       </div>
                     )}
                     {addSnList.length > 0 && (
-                      <p className="text-xs text-slate-500">{addSnList.length} SN(s) staged</p>
+                      <p className="text-xs text-muted-foreground">{addSnList.length} SN(s) staged</p>
                     )}
                   </div>
                 )}
@@ -602,7 +602,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                     <Label htmlFor="add-qty" className="text-base">Quantity to Add *</Label>
                     <Input id="add-qty" type="number" min="1" placeholder="Enter quantity" value={addQty} onChange={(e) => setAddQty(e.target.value)} className="rounded-xl h-12 text-lg font-bold text-center bg-slate-50 border-slate-300 focus:bg-white" />
                     {addQty && parseInt(addQty) > 0 && (
-                      <p className="text-sm font-semibold" style={{ color: "#0d6604" }}>New total: {addFoundProduct.quantity + parseInt(addQty)} units</p>
+                      <p className="text-sm font-semibold text-success">New total: {addFoundProduct.quantity + parseInt(addQty)} units</p>
                     )}
                   </div>
                 )}
@@ -612,7 +612,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             {/* Note */}
             {addFoundProduct && (
               <div className="space-y-1.5">
-                <Label htmlFor="add-note">Note <span className="text-slate-400 font-normal">(optional)</span></Label>
+                <Label htmlFor="add-note">Note <span className="text-muted-foreground font-normal">(optional)</span></Label>
                 <Input id="add-note" placeholder="e.g. New shipment from supplier" value={addNote} onChange={(e) => setAddNote(e.target.value)} className="rounded-xl" />
               </div>
             )}
@@ -622,7 +622,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             <Button variant="outline" className="rounded-xl h-12 px-6" onClick={() => { setIsAddOpen(false); resetAdd(); }}>Cancel</Button>
             <Button
               className="rounded-xl h-12 px-8 text-base font-bold text-white w-full sm:w-auto"
-              style={{ background: "#0a1565" }}
+              style={{ background: "var(--primary)" }}
               disabled={!canDoAddStock()}
               onClick={() => setConfirmAddOpen(true)}
             >
@@ -639,7 +639,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         onClose={() => setConfirmAddOpen(false)}
         onConfirm={executeAddStock}
         title="Confirm Add Stock"
-        icon={<ArrowDownToLine className="w-5 h-5 text-[#0a1565]" />}
+        icon={<ArrowDownToLine className="w-5 h-5 text-primary" />}
         description={
           <div className="space-y-1">
             {addFoundProduct && (
@@ -653,7 +653,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           </div>
         }
         confirmLabel="Confirm Add Stock"
-        confirmStyle={{ background: "#0a1565" }}
+        confirmStyle={{ background: "var(--primary)" }}
       />
 
       {/* ═══ OUT STOCK MODAL ═══ */}
@@ -665,8 +665,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#16c60c" }}>
-                <ArrowUpFromLine className="w-5 h-5 text-[#070e42]" />
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-brand">
+                <ArrowUpFromLine className="w-5 h-5 text-brand-foreground" />
               </div>
               <div>
                 <DialogTitle>Out Stock</DialogTitle>
@@ -700,7 +700,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                       <>
                         <div className="flex gap-2">
                           <div className="relative flex-1">
-                            <ScanLine className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                            <ScanLine className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                             <Input
                               placeholder="Scan or type serial number"
                               value={outSnInput}
@@ -713,13 +713,13 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                             <Plus className="w-4 h-4" />
                           </Button>
                         </div>
-                        <p className="text-xs text-slate-400">{outFoundProduct.serialNumbers.length} SNs available in inventory</p>
+                        <p className="text-xs text-muted-foreground">{outFoundProduct.serialNumbers.length} SNs available in inventory</p>
                         {outSelectedSns.length > 0 && (
                           <div className="space-y-1">
-                            <p className="text-xs font-medium" style={{ color: "#e05a00" }}>{outSelectedSns.length} SN(s) staged for out:</p>
+                            <p className="text-xs font-medium text-warning">{outSelectedSns.length} SN(s) staged for out:</p>
                             <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
                               {outSelectedSns.map((sn) => (
-                                <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono" style={{ background: "#fff7ed", color: "#9a3a00", border: "1px solid #fed7aa" }}>
+                                <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-warning-soft text-warning border border-warning-border">
                                   {sn}
                                   <button onClick={() => setOutSelectedSns(outSelectedSns.filter((s) => s !== sn))} className="hover:text-red-600">
                                     <X className="w-3 h-3" />
@@ -739,7 +739,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                     <Label htmlFor="out-qty" className="text-base">Quantity to Remove *</Label>
                     <Input id="out-qty" type="number" min="1" max={outFoundProduct.quantity} placeholder="Enter quantity" value={outQty} onChange={(e) => setOutQty(e.target.value)} className="rounded-xl h-12 text-lg font-bold text-center bg-slate-50 border-slate-300 focus:bg-white" />
                     {outQty && parseInt(outQty) > 0 && parseInt(outQty) <= outFoundProduct.quantity && (
-                      <p className="text-sm font-semibold" style={{ color: "#e05a00" }}>Remaining after out: {outFoundProduct.quantity - parseInt(outQty)} units</p>
+                      <p className="text-sm font-semibold text-warning">Remaining after out: {outFoundProduct.quantity - parseInt(outQty)} units</p>
                     )}
                     {outQty && parseInt(outQty) > outFoundProduct.quantity && (
                       <p className="text-sm font-bold text-red-500">Exceeds available stock ({outFoundProduct.quantity})</p>
@@ -749,7 +749,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
                 {/* Customer (optional) */}
                 <div className="space-y-1.5">
-                  <Label>Customer <span className="text-slate-400 font-normal">(optional)</span></Label>
+                  <Label>Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
                   <div className="flex gap-2">
                     <Select value={outCustomerId} onValueChange={setOutCustomerId}>
                       <SelectTrigger className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
@@ -763,7 +763,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="out-note">Reference / Note <span className="text-slate-400 font-normal">(optional)</span></Label>
+                  <Label htmlFor="out-note">Reference / Note <span className="text-muted-foreground font-normal">(optional)</span></Label>
                   <Input id="out-note" placeholder="e.g. PO #123, delivery note" value={outNote} onChange={(e) => setOutNote(e.target.value)} className="rounded-xl" />
                 </div>
               </>
@@ -776,7 +776,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               <Button
                 variant="outline"
                 className="rounded-xl h-12 px-4 gap-2 w-full sm:w-auto"
-                style={{ borderColor: "#0ea5e9", color: "#0369a1" }}
+                style={{ borderColor: "var(--info)", color: "var(--info)" }}
                 disabled={!canDoOutStock()}
                 onClick={() => {
                   // Transfer to freeze form
@@ -796,7 +796,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             )}
             <Button
               className="rounded-xl h-12 px-6 text-sm sm:text-base font-bold text-white w-full sm:w-auto"
-              style={{ background: "#16c60c", color: "#070e42" }}
+              style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
               disabled={!canDoOutStock()}
               onClick={() => setConfirmOutOpen(true)}
             >
@@ -826,7 +826,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setIsAddCustomerOpen(false)}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleAddCustomer}>Add Customer</Button>
+            <Button className="rounded-xl text-white bg-primary" onClick={handleAddCustomer}>Add Customer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -850,7 +850,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           ) : "Are you sure?"
         }
         confirmLabel="Confirm Out Stock"
-        confirmStyle={{ background: "#16c60c", color: "#070e42" }}
+        confirmStyle={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
       />
 
       {/* ═══ FREEZE STOCK MODAL ═══ */}
@@ -862,7 +862,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#0369a1" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-info">
                 <Snowflake className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -897,7 +897,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                       <>
                         <div className="flex gap-2">
                           <div className="relative flex-1">
-                            <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                               placeholder="Scan or type serial number…"
                               value={freezeSnInput}
@@ -910,13 +910,13 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                             <Plus className="w-4 h-4" />
                           </Button>
                         </div>
-                        <p className="text-xs text-slate-400">{freezeFoundProduct.serialNumbers.length} SNs available in inventory</p>
+                        <p className="text-xs text-muted-foreground">{freezeFoundProduct.serialNumbers.length} SNs available in inventory</p>
                         {freezeSelectedSns.length > 0 && (
                           <div className="space-y-1">
-                            <p className="text-xs font-medium" style={{ color: "#0369a1" }}>{freezeSelectedSns.length} SN(s) staged to freeze:</p>
+                            <p className="text-xs font-medium text-info">{freezeSelectedSns.length} SN(s) staged to freeze:</p>
                             <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
                               {freezeSelectedSns.map((sn) => (
-                                <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono" style={{ background: "#e0f2fe", color: "#0369a1", border: "1px solid #bae6fd" }}>
+                                <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-info-soft text-info border border-info-border">
                                   {sn}
                                   <button onClick={() => setFreezeSelectedSns(freezeSelectedSns.filter((s) => s !== sn))} className="hover:text-red-600">
                                     <X className="w-3 h-3" />
@@ -936,13 +936,13 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                     <Label htmlFor="frz-qty">Quantity to Freeze *</Label>
                     <Input id="frz-qty" type="number" min="1" max={freezeFoundProduct.quantity} placeholder="Enter quantity" value={freezeQty} onChange={(e) => setFreezeQty(e.target.value)} className="rounded-xl" />
                     {freezeQty && parseInt(freezeQty) > 0 && parseInt(freezeQty) <= freezeFoundProduct.quantity && (
-                      <p className="text-xs" style={{ color: "#0369a1" }}>Remaining after freeze: {freezeFoundProduct.quantity - parseInt(freezeQty)} units</p>
+                      <p className="text-xs text-info">Remaining after freeze: {freezeFoundProduct.quantity - parseInt(freezeQty)} units</p>
                     )}
                   </div>
                 )}
 
                 <div className="space-y-1.5">
-                  <Label>Customer <span className="text-slate-400 font-normal">(optional)</span></Label>
+                  <Label>Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
                   <div className="flex gap-2">
                     <Select value={freezeCustomerId} onValueChange={setFreezeCustomerId}>
                       <SelectTrigger className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
@@ -955,7 +955,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="frz-note">Note <span className="text-slate-400 font-normal">(optional)</span></Label>
+                  <Label htmlFor="frz-note">Note <span className="text-muted-foreground font-normal">(optional)</span></Label>
                   <Input id="frz-note" placeholder="Reason for freezing" value={freezeNote} onChange={(e) => setFreezeNote(e.target.value)} className="rounded-xl" />
                 </div>
               </>
@@ -966,7 +966,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             <Button variant="outline" className="rounded-xl" onClick={() => { setIsFreezeOpen(false); resetFreeze(); }}>Cancel</Button>
             <Button
               className="rounded-xl text-white font-semibold"
-              style={{ background: "#0369a1" }}
+              style={{ background: "var(--info)" }}
               disabled={!canDoFreezeStock()}
               onClick={() => setConfirmFreezeOpen(true)}
             >
@@ -991,12 +991,12 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 ? <p>{freezeSelectedSns.length} SN(s): <span className="font-mono text-xs">{freezeSelectedSns.join(", ")}</span></p>
                 : <p>Quantity: <strong>{freezeQty}</strong> units</p>}
               {freezeCustomerId && freezeCustomerId !== "none" && <p>Customer: <strong>{customers.find(c => c.id === freezeCustomerId)?.name}</strong></p>}
-              <p className="text-slate-500 text-xs mt-1">Stock will be held until manually released.</p>
+              <p className="text-muted-foreground text-xs mt-1">Stock will be held until manually released.</p>
             </div>
           ) : "Are you sure?"
         }
         confirmLabel="Freeze"
-        confirmStyle={{ background: "#0369a1" }}
+        confirmStyle={{ background: "var(--info)" }}
       />
 
       {/* ═══ FREEZE LIST MODAL ═══ */}
@@ -1004,7 +1004,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#075985" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-info-strong">
                 <List className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -1016,7 +1016,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
           <div className="py-2">
             {frozenStocks.length === 0 ? (
-              <div className="text-center py-12 text-slate-400">
+              <div className="text-center py-12 text-muted-foreground">
                 <Snowflake className="w-10 h-10 mx-auto mb-2 opacity-20" />
                 <p>No frozen stock items</p>
               </div>
@@ -1025,19 +1025,19 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 {frozenStocks.map((frozen) => (
                   <div key={frozen.id} className="rounded-xl border border-slate-200 overflow-hidden">
                     <div className="p-4 flex flex-col sm:flex-row sm:items-start gap-3">
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#e0f2fe" }}>
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-info-soft">
                         <Snowflake className="w-4 h-4 text-sky-600" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-slate-900">{frozen.productName}</p>
-                        <p className="text-xs font-mono text-slate-500">{frozen.partNumber}</p>
+                        <p className="text-xs font-mono text-muted-foreground">{frozen.partNumber}</p>
                         <div className="mt-1.5 flex flex-wrap gap-2">
                           {frozen.trackingType === "SN" ? (
-                            <span className="text-xs px-2 py-0.5 rounded-lg" style={{ background: "#f0f5ff", color: "#0a1565" }}>
+                            <span className="text-xs px-2 py-0.5 rounded-lg bg-background text-primary">
                               {frozen.serialNumbers.length} SN: {frozen.serialNumbers.join(", ")}
                             </span>
                           ) : (
-                            <span className="text-xs px-2 py-0.5 rounded-lg" style={{ background: "#f0f5ff", color: "#0a1565" }}>
+                            <span className="text-xs px-2 py-0.5 rounded-lg bg-background text-primary">
                               {frozen.quantity} QTY
                             </span>
                           )}
@@ -1047,8 +1047,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                             </span>
                           )}
                         </div>
-                        {frozen.note && <p className="text-xs text-slate-400 mt-1">{frozen.note}</p>}
-                        <p className="text-xs text-slate-400 mt-1">
+                        {frozen.note && <p className="text-xs text-muted-foreground mt-1">{frozen.note}</p>}
+                        <p className="text-xs text-muted-foreground mt-1">
                           Frozen by {frozen.frozenBy} · {new Date(frozen.timestamp).toLocaleString()}
                         </p>
                       </div>
@@ -1056,7 +1056,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                         <Button
                           size="sm"
                           className="rounded-lg text-xs text-white gap-1"
-                          style={{ background: "#16c60c", color: "#070e42" }}
+                          style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
                           onClick={() => {
                             setReleasingFrozen(frozen);
                             setReleaseAction("confirm");
@@ -1109,7 +1109,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Customer <span className="text-slate-400 font-normal">(optional)</span></Label>
+              <Label>Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
               <div className="flex gap-2">
                 <Select value={releaseCustomerId} onValueChange={setReleaseCustomerId}>
                   <SelectTrigger className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
@@ -1122,13 +1122,13 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="rel-note">Reference / Note <span className="text-slate-400 font-normal">(optional)</span></Label>
+              <Label htmlFor="rel-note">Reference / Note <span className="text-muted-foreground font-normal">(optional)</span></Label>
               <Input id="rel-note" placeholder="e.g. PO #123, delivery note" value={releaseNote} onChange={(e) => setReleaseNote(e.target.value)} className="rounded-xl" />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => { setReleasingFrozen(null); setReleaseAction(null); }}>Cancel</Button>
-            <Button className="rounded-xl text-white font-semibold" style={{ background: "#16c60c", color: "#070e42" }} onClick={executeRelease}>
+            <Button className="rounded-xl font-semibold bg-brand hover:bg-brand/90 text-brand-foreground" onClick={executeRelease}>
               <Check className="w-4 h-4 mr-1.5" />Confirm Out Stock
             </Button>
           </DialogFooter>
@@ -1148,12 +1148,12 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               {releasingFrozen.trackingType === "SN"
                 ? <p>SNs: <span className="font-mono text-xs">{releasingFrozen.serialNumbers.join(", ")}</span></p>
                 : <p>Quantity: <strong>{releasingFrozen.quantity}</strong> units</p>}
-              <p className="text-slate-500 text-xs">Stock will be returned to the available inventory.</p>
+              <p className="text-muted-foreground text-xs">Stock will be returned to the available inventory.</p>
             </div>
           ) : ""
         }
         confirmLabel="Return to Stock"
-        confirmStyle={{ background: "#dc2626" }}
+        confirmStyle={{ background: "var(--danger)" }}
       />
 
       {/* Discard Changes Confirmation */}
@@ -1164,7 +1164,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         title="Discard Changes?"
         description="You have unsaved information in this form. Are you sure you want to close it? All progress will be lost."
         confirmLabel="Discard & Exit"
-        confirmStyle={{ background: "#dc2626" }}
+        confirmStyle={{ background: "var(--danger)" }}
         icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
       />
     </QuickActionsContext.Provider>

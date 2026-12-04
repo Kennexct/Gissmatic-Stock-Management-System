@@ -13,6 +13,7 @@ import { Customers } from "./components/customers";
 import { Toaster } from "sonner";
 import { AlertTriangle } from "lucide-react";
 import { LandingPage } from "./public/LandingPage";
+import { MotionConfig } from "motion/react";
 
 // ── Error Boundary ──────────────────────────────────────────────────
 // Catches runtime errors in any child component and shows a recovery UI
@@ -39,18 +40,18 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: "#f0f5ff" }}>
+        <div className="min-h-screen flex items-center justify-center p-6 bg-background">
           <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center" style={{ background: "#fff1f2" }}>
+            <div className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center bg-danger-soft">
               <AlertTriangle className="w-6 h-6 text-red-600" aria-hidden="true" />
             </div>
-            <h2 className="text-xl font-semibold" style={{ color: "#0a1565" }}>Something went wrong</h2>
-            <p className="text-slate-500 text-sm">
+            <h2 className="text-xl font-semibold text-primary">Something went wrong</h2>
+            <p className="text-muted-foreground text-sm">
               An unexpected error occurred. Please reload the page to continue.
             </p>
             {this.state.error && (
               <details className="text-left">
-                <summary className="text-xs text-slate-400 cursor-pointer hover:text-slate-600">Technical details</summary>
+                <summary className="text-xs text-muted-foreground cursor-pointer hover:text-slate-600">Technical details</summary>
                 <pre className="mt-2 p-3 bg-slate-50 rounded-xl text-xs text-red-600 overflow-auto max-h-32">
                   {this.state.error.message}
                 </pre>
@@ -59,7 +60,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
             <button
               onClick={() => window.location.reload()}
               className="w-full py-2.5 rounded-xl text-white font-semibold transition-all"
-              style={{ background: "#0a1565" }}
+              style={{ background: "var(--primary)" }}
             >
               Reload Application
             </button>
@@ -80,10 +81,10 @@ function AppContent() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#f0f5ff" }}>
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3" role="status">
-          <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-[#0a1565] animate-spin" aria-hidden="true" />
-          <p className="text-sm text-slate-500">Checking your session…</p>
+          <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-primary animate-spin" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">Checking your session…</p>
         </div>
       </div>
     );
@@ -120,7 +121,7 @@ function AppContent() {
 
   return (
     <GlobalActionsProvider>
-      <div className="min-h-screen flex" style={{ backgroundColor: "#f0f5ff" }}>
+      <div className="min-h-screen flex bg-background">
         <Sidebar
           currentPage={activePage}
           onNavigate={setCurrentPage}
@@ -151,10 +152,15 @@ export default function App() {
   const isAdminRoute = currentHash === "#admin";
 
   if (!isAdminRoute) {
-    return <LandingPage />;
+    return (
+      <MotionConfig reducedMotion="user">
+        <LandingPage />
+      </MotionConfig>
+    );
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <ErrorBoundary>
       <CrudProgressProvider>
         <AuthProvider>
@@ -163,6 +169,7 @@ export default function App() {
         </AuthProvider>
       </CrudProgressProvider>
     </ErrorBoundary>
+    </MotionConfig>
   );
 }
 

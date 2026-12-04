@@ -60,19 +60,19 @@ function CrudToast({ op, onDone }: { op: CrudOperation; onDone: () => void }) {
       role={op.status === "error" ? "alert" : "status"}
       className="flex items-center gap-3 rounded-xl border bg-white px-4 py-3 shadow-md"
       style={{
-        borderColor: op.status === "error" ? "#fecaca" : "#e2e8f0",
+        borderColor: op.status === "error" ? "var(--danger-border)" : "var(--border-subtle)",
         minWidth: 260,
         maxWidth: 380,
       }}
     >
       <div className="shrink-0">
-        {op.status === "progress" && <Loader2 className="h-5 w-5 animate-spin text-[#0a1565]" aria-hidden="true" />}
-        {op.status === "success" && <CheckCircle2 className="h-5 w-5 text-[#0d9904]" aria-hidden="true" />}
+        {op.status === "progress" && <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />}
+        {op.status === "success" && <CheckCircle2 className="h-5 w-5 text-success" aria-hidden="true" />}
         {op.status === "error" && <XCircle className="h-5 w-5 text-red-600" aria-hidden="true" />}
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-slate-900">{text}</p>
-        {op.status === "progress" && <p className="text-xs text-slate-500">Saving to database…</p>}
+        {op.status === "progress" && <p className="text-xs text-muted-foreground">Saving to database…</p>}
       </div>
     </motion.div>
   );

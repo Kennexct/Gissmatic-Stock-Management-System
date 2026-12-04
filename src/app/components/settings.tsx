@@ -85,7 +85,7 @@ function PermissionToggle({ value, onChange }: { value: boolean; onChange: (v: b
     >
       <div
         className="w-full h-full rounded-full transition-colors"
-        style={{ background: value ? "#16c60c" : "#cbd5e1" }}
+        style={{ background: value ? "var(--brand)" : "var(--switch-background)" }}
       />
       <div
         className="absolute top-0.5 rounded-full bg-white shadow-sm transition-all"
@@ -138,18 +138,18 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
         onClick={() => setExpanded(!expanded)}
         className="w-full px-4 sm:px-5 py-4 flex items-center gap-3 sm:gap-4 hover:bg-slate-50/60 transition-colors text-left"
       >
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style={{ background: "#0a156514", color: "#0a1565" }}>
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm bg-primary-soft text-primary">
           {user.name.charAt(0).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-slate-900 text-sm">{user.name}</p>
-          <p className="text-xs text-slate-500 flex items-center gap-1 truncate"><Mail className="w-3 h-3 shrink-0" />{user.email}</p>
+          <p className="text-xs text-muted-foreground flex items-center gap-1 truncate"><Mail className="w-3 h-3 shrink-0" />{user.email}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {isDirty && (
-            <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: "#fff7ed", color: "#e05a00" }}>Unsaved</span>
+            <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-warning-soft text-warning">Unsaved</span>
           )}
-          <span className="hidden sm:inline-block text-xs px-2 py-1 rounded-lg font-medium" style={{ background: "#0a156515", color: "#0a1565" }}>
+          <span className="hidden sm:inline-block text-xs px-2 py-1 rounded-lg font-medium bg-primary-soft text-primary">
             {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
           </span>
           {onDelete && (
@@ -161,7 +161,7 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
                <Trash2 className="w-4 h-4" />
             </button>
           )}
-          {expanded ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
         </div>
       </button>
 
@@ -170,7 +170,7 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6 mb-5">
             {PERMISSION_GROUPS.map((group) => (
               <div key={group.group}>
-                <p className="text-sm font-semibold mb-2 border-b border-slate-200 pb-1" style={{ color: "#0a1565" }}>{group.group}</p>
+                <p className="text-sm font-semibold mb-2 border-b border-slate-200 pb-1 text-primary">{group.group}</p>
                 <div className="space-y-2.5 mt-2">
                   {group.items.map((item) => {
                     const val = draft[item.key as keyof UserPermissions] as boolean;
@@ -180,11 +180,11 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
                           type="checkbox"
                           checked={val}
                           onChange={(e) => handleToggle(item.key, e.target.checked)}
-                          className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#0a1565] focus:ring-[#0a1565] cursor-pointer"
+                          className="mt-0.5 w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"
                         />
                         <div className="min-w-0 -mt-0.5">
                           <p className="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">{item.label}</p>
-                          <p className="text-[11px] text-slate-400 leading-tight block mt-0.5">{item.desc}</p>
+                          <p className="text-xs text-muted-foreground leading-tight block mt-0.5">{item.desc}</p>
                         </div>
                       </label>
                     );
@@ -198,7 +198,7 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
             <button
               onClick={handleEnableAll}
               className="text-xs px-3 py-1.5 rounded-lg font-medium transition-colors"
-              style={{ background: "#f0fff4", color: "#0d6604", border: "1px solid #bbf7d0" }}
+              style={{ background: "var(--success-soft)", color: "var(--success)", border: "1px solid var(--success-border)" }}
             >
               Enable All
             </button>
@@ -213,7 +213,7 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
               onClick={handleSave}
               disabled={!isDirty}
               className="text-xs px-4 py-2 rounded-lg font-semibold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: isDirty ? "#0a1565" : "#94a3b8" }}
+              style={{ background: isDirty ? "var(--primary)" : "var(--muted-foreground)" }}
             >
               Save Changes
             </button>
@@ -396,12 +396,12 @@ export function Settings() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50">
-        <h1 className="flex items-center gap-2" style={{ color: "#0a1565" }}>
-          <SettingsIcon className="h-7 w-7" style={{ color: "#16c60c" }} />
+      <div className="sticky top-0 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50">
+        <h1 className="flex items-center gap-2 text-primary">
+          <SettingsIcon className="h-7 w-7 text-brand" />
           Settings
         </h1>
-        <p className="text-slate-500 text-sm mt-0.5">Manage your account, preferences, and team access</p>
+        <p className="text-muted-foreground text-sm mt-0.5">Manage your account, preferences, and team access</p>
       </div>
 
       {/* Settings layout wrapper */}
@@ -416,9 +416,9 @@ export function Settings() {
               <button
                 key={tab.id}
                 onClick={() => handleTabClick(tab.id)}
-                className={`flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all whitespace-nowrap shrink-0 md:w-full text-left ${isActive ? "bg-white shadow-sm border border-slate-100 text-[#0a1565]" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"}`}
+                className={`flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all whitespace-nowrap shrink-0 md:w-full text-left ${isActive ? "bg-white shadow-sm border border-slate-100 text-primary" : "text-muted-foreground hover:bg-slate-50 hover:text-slate-800"}`}
               >
-                <Icon className={`w-4.5 h-4.5 shrink-0 ${isActive ? "text-[#16c60c]" : "text-slate-400"}`} />
+                <Icon className={`w-4.5 h-4.5 shrink-0 ${isActive ? "text-brand" : "text-muted-foreground"}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -433,8 +433,8 @@ export function Settings() {
           <Card className="rounded-2xl border-slate-100 shadow-sm">
             <CardHeader className="pb-4 flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#0a156515" }}>
-                  <User className="h-5 w-5" style={{ color: "#0a1565" }} />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-primary-soft">
+                  <User className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <CardTitle className="text-base">Profile Information</CardTitle>
@@ -466,7 +466,7 @@ export function Settings() {
                   id="p-role"
                   disabled
                   value={currentUser?.role.charAt(0).toUpperCase() + (currentUser?.role.slice(1) || "")}
-                  className="rounded-xl bg-slate-50 text-slate-500"
+                  className="rounded-xl bg-slate-50 text-muted-foreground"
                 />
               </div>
               {isEditingProfile && (
@@ -474,7 +474,7 @@ export function Settings() {
                   <Button
                     disabled={isSavingProfile}
                     className="rounded-xl text-white px-6"
-                    style={{ background: "#0a1565" }}
+                    style={{ background: "var(--primary)" }}
                     onClick={() => {
                       requestConfirm("Update Profile", "Are you sure you want to permanently save changes to your profile name and email address?", "Save Profile", async () => {
                         await handleUpdateProfile();
@@ -530,7 +530,7 @@ export function Settings() {
                   <Button 
                     disabled={isSavingPass} 
                     className="rounded-xl text-white px-6" 
-                    style={{ background: "#0a1565" }}
+                    style={{ background: "var(--primary)" }}
                     onClick={() => {
                       requestConfirm("Update Password", "Are you sure you want to change your password? Doing so might require you to login again.", "Change Password", async () => {
                         await handleUpdatePassword();
@@ -562,14 +562,14 @@ export function Settings() {
             </CardHeader>
             <CardContent>
               <div className="text-center py-12">
-                <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "#f0f5ff" }}>
-                  <Bell className="h-7 w-7" style={{ color: "#0a1565" }} />
+                <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center bg-background">
+                  <Bell className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold text-slate-800 mb-1">Coming Soon</h3>
-                <p className="text-sm text-slate-400 max-w-xs mx-auto">
+                <p className="text-sm text-muted-foreground max-w-xs mx-auto">
                   Notification preferences including low stock alerts, email summaries, and adjustment alerts are currently in development.
                 </p>
-                <span className="inline-block mt-4 text-xs px-3 py-1.5 rounded-full font-medium" style={{ background: "#f0f5ff", color: "#0a1565" }}>
+                <span className="inline-block mt-4 text-xs px-3 py-1.5 rounded-full font-medium bg-background text-primary">
                   Planned for next release
                 </span>
               </div>
@@ -582,20 +582,20 @@ export function Settings() {
           <div className="space-y-5">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div>
-                <h3 className="font-semibold" style={{ color: "#0a1565" }}>Staff Members</h3>
-                <p className="text-sm text-slate-500">{nonAdminUsers.length} non-admin staff · manage access</p>
+                <h3 className="font-semibold text-primary">Staff Members</h3>
+                <p className="text-sm text-muted-foreground">{nonAdminUsers.length} non-admin staff · manage access</p>
               </div>
               <Button
                 onClick={() => setIsCreateModalOpen(true)}
                 className="rounded-xl text-white gap-2"
-                style={{ background: "#0a1565" }}
+                style={{ background: "var(--primary)" }}
               >
                 <UserPlus className="w-4 h-4" />Add Staff
               </Button>
             </div>
 
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search by name or email…"
                 value={searchQuery}
@@ -610,17 +610,17 @@ export function Settings() {
                 <div className="divide-y divide-slate-100">
                   {users.filter((u) => u.role === "superadmin").map((u) => (
                     <div key={u.id} className="px-4 sm:px-5 py-3.5 flex items-center gap-3 sm:gap-4">
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style={{ background: "#0a1565", color: "white" }}>
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm bg-primary text-white">
                         {u.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-semibold text-slate-900 text-sm">{u.name}</p>
-                          {u.id === currentUser?.id && <span className="text-xs px-1.5 py-0.5 rounded-md" style={{ background: "#16c60c20", color: "#0d6604" }}>You</span>}
+                          {u.id === currentUser?.id && <span className="text-xs px-1.5 py-0.5 rounded-md bg-brand-soft text-success">You</span>}
                         </div>
-                        <p className="text-xs text-slate-400 flex items-center gap-1 truncate"><Mail className="w-3 h-3 shrink-0" />{u.email}</p>
+                        <p className="text-xs text-muted-foreground flex items-center gap-1 truncate"><Mail className="w-3 h-3 shrink-0" />{u.email}</p>
                       </div>
-                      <span className="text-xs px-2.5 py-1 rounded-lg font-semibold shrink-0" style={{ background: "#0a1565", color: "white" }}>Superadmin</span>
+                      <span className="text-xs px-2.5 py-1 rounded-lg font-semibold shrink-0 bg-primary text-white">Superadmin</span>
                     </div>
                   ))}
                 </div>
@@ -630,7 +630,7 @@ export function Settings() {
             {/* Non-admin staff permissions */}
             <div className="space-y-3">
               {filteredStaff.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 bg-white rounded-2xl border border-slate-100">
+                <div className="text-center py-12 text-muted-foreground bg-white rounded-2xl border border-slate-100">
                   <Users className="w-10 h-10 mx-auto mb-2 opacity-20" />
                   <p>{searchQuery ? `No staff matching "${searchQuery}"` : "No non-admin staff members found"}</p>
                 </div>
@@ -661,8 +661,8 @@ export function Settings() {
           <div className="space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold" style={{ color: "#0a1565" }}>Product Categories</h3>
-                <p className="text-sm text-slate-500">Manage your organization's product groupings</p>
+                <h3 className="font-semibold text-primary">Product Categories</h3>
+                <p className="text-sm text-muted-foreground">Manage your organization's product groupings</p>
               </div>
             </div>
 
@@ -670,7 +670,7 @@ export function Settings() {
               <CardHeader className="pb-4 bg-slate-50/50 border-b border-slate-100">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="relative flex-1">
-                    <Grid2X2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Grid2X2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
                       placeholder="New category name..." 
                       className="pl-9 rounded-xl bg-white"
@@ -689,7 +689,7 @@ export function Settings() {
                   </div>
                   <Button 
                     className="rounded-xl text-white gap-2"
-                    style={{ background: "#0a1565" }}
+                    style={{ background: "var(--primary)" }}
                     onClick={() => {
                       if (newCategoryName.trim()) {
                         const opId = crud.startOperation("create", `Adding category "${newCategoryName.trim()}"…`);
@@ -708,7 +708,7 @@ export function Settings() {
               <CardContent className="p-0">
                 <div className="divide-y divide-slate-100">
                   {categories.length === 0 ? (
-                    <div className="py-12 text-center text-slate-400">
+                    <div className="py-12 text-center text-muted-foreground">
                       <Grid2X2 className="w-10 h-10 mx-auto mb-2 opacity-10" />
                       <p>No categories defined yet</p>
                     </div>
@@ -716,7 +716,7 @@ export function Settings() {
                     categories.map((cat) => (
                       <div key={cat} className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50/80 transition-colors">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-[#0a1565]">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-primary">
                             <Grid2X2 className="w-4 h-4" />
                           </div>
                           <span className="font-medium text-slate-700">{cat}</span>
@@ -767,7 +767,7 @@ export function Settings() {
               <CardContent className="space-y-4">
                 <div className="p-4 bg-white rounded-xl border border-red-100">
                   <p className="font-semibold text-slate-800 mb-1">Erase active inventory database</p>
-                  <p className="text-sm text-slate-500 mb-4">
+                  <p className="text-sm text-muted-foreground mb-4">
                     This will permanently empty all Products, Customers, Suppliers, Transactions, and Audit Logs from the cloud database and your local browser. User accounts and login credentials will be retained so you can log back in.
                   </p>
                   <Button
@@ -827,11 +827,11 @@ export function Settings() {
                 </SelectContent>
               </Select>
             </div>
-            <p className="text-xs text-slate-400">You can fine-tune individual permissions after creation in the Staff & Access tab.</p>
+            <p className="text-xs text-muted-foreground">You can fine-tune individual permissions after creation in the Staff & Access tab.</p>
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setIsCreateModalOpen(false)}>Cancel</Button>
-            <Button disabled={isCreating} className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleCreateStaff}>
+            <Button disabled={isCreating} className="rounded-xl text-white bg-primary" onClick={handleCreateStaff}>
               {isCreating ? "Creating..." : "Create Staff"}
             </Button>
           </DialogFooter>
@@ -865,7 +865,7 @@ export function Settings() {
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setConfirmConfig(null)}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={() => {
+            <Button className="rounded-xl text-white bg-primary" onClick={() => {
               if (confirmConfig) {
                 confirmConfig.onConfirm();
                 setConfirmConfig(null);
@@ -904,7 +904,7 @@ export function Settings() {
             {unlockError && <p className="text-sm text-red-600">{unlockError}</p>}
             <DialogFooter className="mt-6">
               <Button type="button" variant="outline" className="rounded-xl" onClick={() => { setShowDataUnlockModal(false); setDataInventoryPass(""); setUnlockError(""); }}>Cancel</Button>
-              <Button type="submit" disabled={isUnlocking} className="rounded-xl text-white" style={{ background: "#0a1565" }}>
+              <Button type="submit" disabled={isUnlocking} className="rounded-xl text-white bg-primary">
                 {isUnlocking ? "Verifying..." : "Unlock Access"}
               </Button>
             </DialogFooter>

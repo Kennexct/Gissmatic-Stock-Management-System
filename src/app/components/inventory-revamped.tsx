@@ -111,7 +111,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#0a1565]">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary">
               <Plus className="w-4 h-4 text-white" />
             </div>
             Create New Product
@@ -133,7 +133,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
               <button 
                 type="button" 
                 onClick={() => { setIsCustomCategory(!isCustomCategory); setForm({...form, category: ""}); }} 
-                className="text-xs font-semibold text-[#0a1565] hover:underline"
+                className="text-xs font-semibold text-primary hover:underline"
               >
                 {isCustomCategory ? "Pick Existing" : "+ New Category"}
               </button>
@@ -153,7 +153,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
               <button 
                 type="button" 
                 onClick={() => { setIsCustomSupplier(!isCustomSupplier); setForm({...form, supplierName: ""}); }} 
-                className="text-xs font-semibold text-[#0a1565] hover:underline"
+                className="text-xs font-semibold text-primary hover:underline"
               >
                 {isCustomSupplier ? "Pick Existing" : "+ New Supplier"}
               </button>
@@ -172,7 +172,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
             <div className="space-y-4">
               {!isQtyMode && (
                 <div className="space-y-2">
-                  <Label className="text-xs text-slate-500 uppercase tracking-wider">Track by Serial Number</Label>
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Track by Serial Number</Label>
                   <div className="flex gap-2">
                     <Input placeholder="Enter SN..." value={addSnInput} onChange={(e) => setAddSnInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddSn(); } }} className="rounded-xl font-mono flex-1" />
                     <Button type="button" variant="outline" className="rounded-xl shrink-0" onClick={handleAddSn}><Plus className="w-4 h-4" /></Button>
@@ -180,7 +180,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
                   {addSnList.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {addSnList.map((sn) => (
-                        <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono" style={{ background: "#f0fff4", color: "#0d6604", border: "1px solid #bbf7d0" }}>
+                        <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-success-soft text-success border border-success-border">
                           {sn}<button onClick={() => setAddSnList(addSnList.filter((s) => s !== sn))}><X className="w-3 h-3 ml-0.5 hover:text-red-500" /></button>
                         </span>
                       ))}
@@ -192,14 +192,14 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
               {!isSnMode && !isQtyMode && (
                 <div className="relative flex items-center py-2">
                   <div className="flex-grow border-t border-slate-200"></div>
-                  <span className="flex-shrink-0 mx-4 text-slate-400 text-xs uppercase font-medium">Or</span>
+                  <span className="flex-shrink-0 mx-4 text-muted-foreground text-xs uppercase font-medium">Or</span>
                   <div className="flex-grow border-t border-slate-200"></div>
                 </div>
               )}
 
               {!isSnMode && (
                 <div className="space-y-2">
-                  <Label className="text-xs text-slate-500 uppercase tracking-wider">Track by Quantity</Label>
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Track by Quantity</Label>
                   <Input type="number" min="1" placeholder="Enter starting quantity..." value={addQty} onChange={(e) => setAddQty(e.target.value)} className="rounded-xl" />
                 </div>
               )}
@@ -209,7 +209,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
 
         <DialogFooter>
           <Button variant="outline" className="rounded-xl" onClick={onClose}>Cancel</Button>
-          <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleSave}>
+          <Button className="rounded-xl text-white bg-primary" onClick={handleSave}>
             <Plus className="w-4 h-4 mr-1.5" />Create Product
           </Button>
         </DialogFooter>
@@ -222,7 +222,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
         title="Discard Changes?"
         description="You have unsaved product details. Are you sure you want to exit? Your progress will be lost."
         confirmLabel="Discard & Exit"
-        confirmStyle={{ background: "#dc2626" }}
+        confirmStyle={{ background: "var(--danger)" }}
         icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
       />
     </Dialog>
@@ -246,15 +246,15 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
     .slice(0, 20);
 
   const actionColors: Record<string, { bg: string; text: string }> = {
-    "Stock-In":  { bg: "#f0fff4", text: "#0d6604" },
-    "Stock-Out": { bg: "#fff7ed", text: "#9a3a00" },
-    "Frozen":    { bg: "#e0f2fe", text: "#0369a1" },
-    "Released":  { bg: "#f0fff4", text: "#0d6604" },
-    "Cancelled": { bg: "#f8fafc", text: "#475569" },
-    "Created":   { bg: "#faf5ff", text: "#6b21a8" },
-    "Updated":   { bg: "#f0f9ff", text: "#0369a1" },
-    "Deleted":   { bg: "#fff1f2", text: "#991b1b" },
-    "Adjustment":{ bg: "#f0f5ff", text: "#0a1565" },
+    "Stock-In":  { bg: "var(--success-soft)", text: "var(--success)" },
+    "Stock-Out": { bg: "var(--warning-soft)", text: "var(--warning)" },
+    "Frozen":    { bg: "var(--info-soft)", text: "var(--info)" },
+    "Released":  { bg: "var(--success-soft)", text: "var(--success)" },
+    "Cancelled": { bg: "var(--surface-subtle)", text: "var(--muted-foreground)" },
+    "Created":   { bg: "var(--purple-soft)", text: "var(--purple)" },
+    "Updated":   { bg: "var(--info-soft)", text: "var(--info)" },
+    "Deleted":   { bg: "var(--danger-soft)", text: "var(--danger-strong)" },
+    "Adjustment":{ bg: "var(--background)", text: "var(--primary)" },
   };
 
   const handleSave = () => {
@@ -292,8 +292,8 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
       <DialogContent className="max-w-lg rounded-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#0a156515" }}>
-              <Pencil className="w-4 h-4" style={{ color: "#0a1565" }} />
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary-soft">
+              <Pencil className="w-4 h-4 text-primary" />
             </div>
             Edit Product
           </DialogTitle>
@@ -302,7 +302,7 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
         <div className="space-y-4 py-2">
           {/* Image preview + URL */}
           <div className="space-y-2">
-            <Label>Product Image <span className="text-slate-400 font-normal">(URL, optional)</span></Label>
+            <Label>Product Image <span className="text-muted-foreground font-normal">(URL, optional)</span></Label>
             <div className="flex gap-3 items-start">
               <div className="w-20 h-20 rounded-xl border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center bg-slate-50">
                 {imageUrl && !imgError ? (
@@ -327,8 +327,8 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
 
           {/* Part number (read-only) */}
           <div className="space-y-1.5">
-            <Label>Part Number <span className="text-slate-400 font-normal">(read-only)</span></Label>
-            <div className="px-3 py-2 rounded-xl border border-slate-100 bg-slate-50 font-mono text-sm text-slate-500">
+            <Label>Part Number <span className="text-muted-foreground font-normal">(read-only)</span></Label>
+            <div className="px-3 py-2 rounded-xl border border-slate-100 bg-slate-50 font-mono text-sm text-muted-foreground">
               {product.partNumber}
             </div>
           </div>
@@ -347,14 +347,14 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
 
           {/* Description */}
           <div className="space-y-1.5">
-            <Label htmlFor="edit-desc">Description <span className="text-slate-400 font-normal">(optional)</span></Label>
+            <Label htmlFor="edit-desc">Description <span className="text-muted-foreground font-normal">(optional)</span></Label>
             <textarea
               id="edit-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short description of this product..."
               rows={2}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#0a1565]/20"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -386,24 +386,24 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
           <div className="space-y-2">
             <div className="rounded-xl p-3 border border-slate-100 bg-slate-50/60 flex items-center justify-between">
               <div>
-                <p className="text-xs text-slate-400">Tracking Type</p>
+                <p className="text-xs text-muted-foreground">Tracking Type</p>
                 <p className="text-sm font-medium text-slate-700">
                   {product.trackingType === "SN" ? "Serial Number" : "Quantity"}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-slate-400">Current Stock</p>
-                <p className="text-sm font-semibold" style={{ color: "#0a1565" }}>
+                <p className="text-xs text-muted-foreground">Current Stock</p>
+                <p className="text-sm font-semibold text-primary">
                   {product.trackingType === "SN" ? `${product.serialNumbers.length} SNs` : `${product.quantity} units`}
                 </p>
               </div>
             </div>
             {product.trackingType === "SN" && product.serialNumbers.length > 0 && (
               <div className="rounded-xl p-3 border border-slate-100 bg-slate-50/60">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Available Serial Numbers</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Available Serial Numbers</p>
                 <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
                   {product.serialNumbers.map((sn, idx) => (
-                    <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-white border border-slate-200 text-[#0a1565] shadow-sm">
+                    <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-white border border-slate-200 text-primary shadow-sm">
                       {sn}
                     </span>
                   ))}
@@ -419,20 +419,20 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
               className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors text-left"
             >
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-slate-400" />
+                <Clock className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm font-medium text-slate-700">Product Activity Log</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">{productLogs.length}</span>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-muted-foreground">{productLogs.length}</span>
               </div>
-              {showLog ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+              {showLog ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>
 
             {showLog && (
               <div className="border-t border-slate-100 max-h-48 overflow-y-auto">
                 {productLogs.length === 0 ? (
-                  <p className="text-sm text-slate-400 text-center py-6">No activity recorded yet</p>
+                  <p className="text-sm text-muted-foreground text-center py-6">No activity recorded yet</p>
                 ) : (
                   productLogs.map((log) => {
-                    const cfg = actionColors[log.action] || { bg: "#f8fafc", text: "#475569" };
+                    const cfg = actionColors[log.action] || { bg: "var(--surface-subtle)", text: "var(--muted-foreground)" };
                     const date = new Date(log.timestamp);
                     return (
                       <div key={log.id} className="flex items-start gap-3 px-4 py-2.5 border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
@@ -444,7 +444,7 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-mono text-slate-600 break-all">{log.changeDetail}</p>
-                          <p className="text-xs text-slate-400 mt-0.5">
+                          <p className="text-xs text-muted-foreground mt-0.5">
                             {log.userName} · {date.toLocaleDateString()} {date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </p>
                         </div>
@@ -471,7 +471,7 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
             <Button variant="outline" className="rounded-xl" onClick={onClose}>Cancel</Button>
             <Button
               className="rounded-xl text-white"
-              style={{ background: "#0a1565" }}
+              style={{ background: "var(--primary)" }}
               onClick={handleSave}
             >
               <Pencil className="w-4 h-4 mr-1.5" />Save Changes
@@ -629,7 +629,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
       <DialogContent className="max-w-3xl rounded-2xl max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#0a1565]">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary">
               <FileSpreadsheet className="w-4 h-4 text-white" />
             </div>
             Bulk Import Products
@@ -640,7 +640,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center justify-between">
             <div>
               <p className="font-semibold text-slate-900">1. Download Template</p>
-              <p className="text-xs text-slate-500">Use this format to ensure successful import.</p>
+              <p className="text-xs text-muted-foreground">Use this format to ensure successful import.</p>
             </div>
             <Button onClick={downloadTemplate} variant="outline" className="rounded-xl gap-2 bg-white">
               <Download className="w-4 h-4" />Download .xlsx
@@ -649,7 +649,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
 
           <div className="space-y-3">
             <p className="font-semibold text-slate-900">2. Upload File</p>
-            <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center hover:border-[#0a1565] transition-colors relative">
+            <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center hover:border-primary transition-colors relative">
               <input 
                 type="file" 
                 accept=".xlsx,.csv" 
@@ -657,7 +657,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
                 className="absolute inset-0 opacity-0 cursor-pointer"
               />
               <FileSpreadsheet className="w-10 h-10 mx-auto mb-2 text-slate-300" />
-              <p className="text-sm text-slate-500">Click or drag your CSV/Excel file here</p>
+              <p className="text-sm text-muted-foreground">Click or drag your CSV/Excel file here</p>
             </div>
           </div>
 
@@ -667,7 +667,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
                 <p className="font-semibold text-slate-900">3. Preview & Validation</p>
                 <div className="flex items-center gap-2">
                   {errorCount > 0 && (
-                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-700">
+                    <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-700">
                       {errorCount} errors will be skipped
                     </span>
                   )}
@@ -689,7 +689,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
                   <TableBody>
                     {importData.map((row, idx) => (
                       <TableRow key={idx} className={validationResults[idx]?.valid ? "" : "bg-red-50"}>
-                        <TableCell className="text-xs text-slate-400">{idx + 1}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{idx + 1}</TableCell>
                         <TableCell className="font-mono text-xs">{row["Part Number"]}</TableCell>
                         <TableCell className="text-xs font-medium">{row["Product Name"]}</TableCell>
                         <TableCell>
@@ -713,7 +713,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
         </div>
 
         <DialogFooter className="pt-4 border-t flex items-center justify-between">
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-muted-foreground">
             {errorCount > 0 && `Note: ${errorCount} rows with errors will be ignored.`}
           </div>
           <div className="flex gap-2">
@@ -722,7 +722,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
               onClick={handleImport}
               disabled={!canConfirm}
               className="rounded-xl text-white min-w-[140px]"
-              style={{ background: canConfirm ? "#0a1565" : "#e2e8f0" }}
+              style={{ background: canConfirm ? "var(--primary)" : "var(--border-subtle)" }}
             >
               {isProcessing ? "Processing..." : `Import ${validRows.length} Items`}
             </Button>
@@ -791,7 +791,7 @@ export function Inventory() {
   const exportToPDF = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.setTextColor(10, 21, 101); // #0a1565
+    doc.setTextColor(10, 21, 101); // var(--primary)
     doc.text("Gissmatic Inventory Report", 14, 22);
     doc.setFontSize(11);
     doc.setTextColor(100);
@@ -820,10 +820,10 @@ export function Inventory() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ color: "#0a1565" }}>Inventory</h1>
-          <p className="text-slate-500 text-sm mt-0.5">
+          <h1 style={{ color: "var(--primary)" }}>Inventory</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">
             {totalCount} part{totalCount !== 1 ? "s" : ""} · {totalStock.toLocaleString()} total units
           </p>
         </div>
@@ -858,7 +858,7 @@ export function Inventory() {
             <Button
               onClick={() => setIsAddOpen(true)}
               className="rounded-xl gap-2 text-white"
-              style={{ background: "#0a1565" }}
+              style={{ background: "var(--primary)" }}
             >
               <Plus className="w-4 h-4" />Add New Product
             </Button>
@@ -868,7 +868,7 @@ export function Inventory() {
 
       {/* Search */}
       <div className="relative max-w-lg">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search by name, part number, S/N or category…"
           value={searchQuery}
@@ -882,7 +882,7 @@ export function Inventory() {
 
       {/* Bulk Actions Floating Bar */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0a1565] text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-6 animate-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-primary text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-6 animate-in slide-in-from-bottom-4 duration-300">
           <div className="flex items-center gap-2 border-r border-white/20 pr-6">
             <span className="bg-white/20 px-2 py-0.5 rounded text-xs font-bold">{selectedIds.length}</span>
             <span className="text-sm font-medium">Items Selected</span>
@@ -937,7 +937,7 @@ export function Inventory() {
         <div className="hidden md:block overflow-x-auto">
           <Table>
           <TableHeader>
-            <TableRow className="hover:bg-transparent border-b border-slate-100" style={{ background: "#f8fbff" }}>
+            <TableRow className="hover:bg-transparent border-b border-slate-100 bg-surface-subtle">
               <TableHead className="w-12 text-center">
                 <Checkbox 
                   checked={selectedIds.length === filteredProducts.length && filteredProducts.length > 0} 
@@ -947,14 +947,14 @@ export function Inventory() {
                   className="rounded-md border-slate-300"
                 />
               </TableHead>
-              <TableHead className="text-slate-500 font-medium">Product</TableHead>
-              <TableHead className="text-slate-500 font-medium">Part Number</TableHead>
-              <TableHead className="text-slate-500 font-medium hidden md:table-cell">Category</TableHead>
-              <TableHead className="text-slate-500 font-medium hidden lg:table-cell">Supplier</TableHead>
-              <TableHead className="text-slate-500 font-medium">Tracking</TableHead>
-              <TableHead className="text-slate-500 font-medium text-right">Stock</TableHead>
-              <TableHead className="text-slate-500 font-medium">Status</TableHead>
-              <TableHead className="text-slate-500 font-medium text-right">Actions</TableHead>
+              <TableHead className="text-muted-foreground font-medium">Product</TableHead>
+              <TableHead className="text-muted-foreground font-medium">Part Number</TableHead>
+              <TableHead className="text-muted-foreground font-medium hidden md:table-cell">Category</TableHead>
+              <TableHead className="text-muted-foreground font-medium hidden lg:table-cell">Supplier</TableHead>
+              <TableHead className="text-muted-foreground font-medium">Tracking</TableHead>
+              <TableHead className="text-muted-foreground font-medium text-right">Stock</TableHead>
+              <TableHead className="text-muted-foreground font-medium">Status</TableHead>
+              <TableHead className="text-muted-foreground font-medium text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -974,14 +974,14 @@ export function Inventory() {
               ))
             ) : filteredProducts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-16 text-slate-400">
+                <TableCell colSpan={9} className="text-center py-16 text-muted-foreground">
                   <Package2 className="w-10 h-10 mx-auto mb-2 opacity-20" />
                   <p>{searchQuery ? `No results for "${searchQuery}"` : "No products found — add your first product"}</p>
                   {canAdd && !searchQuery && (
                     <button
                       onClick={() => setIsAddOpen(true)}
                       className="mt-3 text-sm font-medium hover:underline"
-                      style={{ color: "#0d9904" }}
+                      style={{ color: "var(--success)" }}
                     >
                       + Add New Product
                     </button>
@@ -993,7 +993,7 @@ export function Inventory() {
                 const isOutOfStock = product.quantity === 0;
                 return (
                   <React.Fragment key={product.id}>
-                  <TableRow className="border-b border-slate-50 hover:bg-[#f8fbff] transition-colors">
+                  <TableRow className="border-b border-slate-50 hover:bg-surface-subtle transition-colors">
                     <TableCell className="w-12 text-center">
                       <Checkbox 
                         checked={selectedIds.includes(product.id)}
@@ -1013,14 +1013,14 @@ export function Inventory() {
                             onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style={{ background: "#f0f5ff" }}>
-                            <Package2 className="w-4 h-4" style={{ color: "#0a1565" }} />
+                          <div className="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center bg-background">
+                            <Package2 className="w-4 h-4 text-primary" />
                           </div>
                         )}
                         <div className="min-w-0">
                           <p className="font-medium text-slate-900 truncate max-w-36">{product.name}</p>
                           {product.description && (
-                            <p className="text-xs text-slate-400 truncate max-w-36">{product.description}</p>
+                            <p className="text-xs text-muted-foreground truncate max-w-36">{product.description}</p>
                           )}
                         </div>
                       </div>
@@ -1029,7 +1029,7 @@ export function Inventory() {
                       <p className="font-mono text-sm text-slate-700">{product.partNumber}</p>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium" style={{ background: "#0a156510", color: "#0a1565" }}>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium bg-primary-soft text-primary">
                         {product.category}
                       </span>
                     </TableCell>
@@ -1038,8 +1038,8 @@ export function Inventory() {
                       <span
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold"
                         style={{
-                          background: product.trackingType === "SN" ? "#f0f5ff" : "#f0fff4",
-                          color: product.trackingType === "SN" ? "#0a1565" : "#0d6604",
+                          background: product.trackingType === "SN" ? "var(--background)" : "var(--success-soft)",
+                          color: product.trackingType === "SN" ? "var(--primary)" : "var(--success)",
                         }}
                       >
                         {product.trackingType === "SN" ? "Serial No." : "Qty"}
@@ -1050,24 +1050,24 @@ export function Inventory() {
                         <button
                           onClick={() => setExpandedRowId(expandedRowId === product.id ? null : product.id)}
                           className="inline-flex items-center justify-end w-full gap-1.5 font-semibold cursor-pointer hover:opacity-80 transition-opacity"
-                          style={{ color: isOutOfStock ? "#dc2626" : "#0a1565" }}
+                          style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}
                         >
                           {product.serialNumbers.length} SN
                           {expandedRowId === product.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </button>
                       ) : (
-                        <span className="font-semibold" style={{ color: isOutOfStock ? "#dc2626" : "#0a1565" }}>
+                        <span className="font-semibold" style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}>
                           {product.quantity}
                         </span>
                       )}
                     </TableCell>
                     <TableCell>
                       {isOutOfStock ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "#fff1f2", color: "#991b1b" }}>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-danger-soft text-danger-strong">
                           <AlertTriangle className="w-3 h-3" />Out of Stock
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "#f0fff4", color: "#0d6604" }}>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-success-soft text-success">
                           In Stock
                         </span>
                       )}
@@ -1076,7 +1076,7 @@ export function Inventory() {
                       <button
                         onClick={() => setEditProduct(product)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border hover:shadow-sm"
-                        style={{ background: "#f0f5ff", color: "#0a1565", borderColor: "#c7d5ff" }}
+                        style={{ background: "var(--background)", color: "var(--primary)", borderColor: "var(--primary-border)" }}
                         title="Edit product"
                       >
                         <Pencil className="h-3 w-3" />Edit
@@ -1091,13 +1091,13 @@ export function Inventory() {
                           animate={{ height: "auto", opacity: 1 }}
                           className="px-6 py-4 pl-[72px]"
                         >
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Serial Numbers in Stock ({product.serialNumbers.length})</p>
+                          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Serial Numbers in Stock ({product.serialNumbers.length})</p>
                           {product.serialNumbers.length === 0 ? (
-                            <p className="text-sm text-slate-400 italic">No serial numbers available.</p>
+                            <p className="text-sm text-muted-foreground italic">No serial numbers available.</p>
                           ) : (
                             <div className="flex flex-wrap gap-2">
                               {product.serialNumbers.map((sn, idx) => (
-                                <span key={idx} className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono shadow-sm border" style={{ background: "#ffffff", color: "#0a1565", borderColor: "#e2e8f0" }}>
+                                <span key={idx} className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono shadow-sm border" style={{ background: "#ffffff", color: "var(--primary)", borderColor: "var(--border-subtle)" }}>
                                   {sn}
                                 </span>
                               ))}
@@ -1118,8 +1118,8 @@ export function Inventory() {
         {/* Desktop Pagination Controls */}
         {totalCount > pageSize && (
           <div className="hidden md:flex items-center justify-between py-4 px-6 border-t border-slate-100 bg-slate-50/50">
-            <p className="text-sm text-slate-500 font-medium">
-              Showing <span className="font-bold text-[#0a1565]">{(page - 1) * pageSize + 1}</span> to <span className="font-bold text-[#0a1565]">{Math.min(page * pageSize, totalCount)}</span> of <span className="font-bold text-[#0a1565]">{totalCount}</span> entries
+            <p className="text-sm text-muted-foreground font-medium">
+              Showing <span className="font-bold text-primary">{(page - 1) * pageSize + 1}</span> to <span className="font-bold text-primary">{Math.min(page * pageSize, totalCount)}</span> of <span className="font-bold text-primary">{totalCount}</span> entries
             </p>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" className="rounded-xl h-9 px-4" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>Previous</Button>
@@ -1140,7 +1140,7 @@ export function Inventory() {
               </div>
             ))
           ) : filteredProducts.length === 0 ? (
-            <div className="text-center py-12 text-slate-400 bg-white rounded-xl border border-slate-100">
+            <div className="text-center py-12 text-muted-foreground bg-white rounded-xl border border-slate-100">
               <Package2 className="w-10 h-10 mx-auto mb-2 opacity-20" />
               <p className="text-sm">{searchQuery ? `No results for "${searchQuery}"` : "No products found"}</p>
             </div>
@@ -1161,40 +1161,40 @@ export function Inventory() {
                       {product.imageUrl ? (
                         <img src={product.imageUrl} alt={product.name} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-100" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
                       ) : (
-                        <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center" style={{ background: "#f0f5ff" }}>
-                          <Package2 className="w-5 h-5" style={{ color: "#0a1565" }} />
+                        <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center bg-background">
+                          <Package2 className="w-5 h-5 text-primary" />
                         </div>
                       )}
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-900 truncate">{product.name}</p>
-                        <p className="font-mono text-xs text-slate-500 truncate">{product.partNumber}</p>
+                        <p className="font-mono text-xs text-muted-foreground truncate">{product.partNumber}</p>
                       </div>
                     </div>
-                    <button onClick={() => setEditProduct(product)} className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50">
+                    <button onClick={() => setEditProduct(product)} className="p-1.5 rounded-lg border border-slate-200 text-muted-foreground hover:bg-slate-50">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-2 mt-1">
                     <div className="bg-slate-50 p-2 rounded-lg">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 mb-0.5">Category</p>
+                      <p className="text-xs uppercase font-bold text-muted-foreground mb-0.5">Category</p>
                       <p className="text-xs font-medium text-slate-700 truncate">{product.category}</p>
                     </div>
                     <div className="bg-slate-50 p-2 rounded-lg">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 mb-0.5">Stock</p>
+                      <p className="text-xs uppercase font-bold text-muted-foreground mb-0.5">Stock</p>
                       <div className="flex items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5">
                           {product.trackingType === "SN" ? (
                             <button
                               onClick={() => setExpandedRowId(expandedRowId === product.id ? null : product.id)}
                               className="text-xs font-bold inline-flex items-center gap-1 hover:opacity-80"
-                              style={{ color: isOutOfStock ? "#dc2626" : "#0a1565" }}
+                              style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}
                             >
                               {product.serialNumbers.length} SN
                               {expandedRowId === product.id ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                             </button>
                           ) : (
-                            <span className="text-xs font-bold" style={{ color: isOutOfStock ? "#dc2626" : "#0a1565" }}>
+                            <span className="text-xs font-bold" style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}>
                               {product.quantity}
                             </span>
                           )}
@@ -1213,13 +1213,13 @@ export function Inventory() {
                       animate={{ height: "auto", opacity: 1 }}
                       className="mt-1 bg-slate-50 rounded-lg p-3 border border-slate-100"
                     >
-                      <p className="text-[10px] uppercase font-bold text-slate-500 mb-2">Serial Numbers ({product.serialNumbers.length})</p>
+                      <p className="text-xs uppercase font-bold text-muted-foreground mb-2">Serial Numbers ({product.serialNumbers.length})</p>
                       {product.serialNumbers.length === 0 ? (
-                        <p className="text-xs text-slate-400 italic">No serial numbers available.</p>
+                        <p className="text-xs text-muted-foreground italic">No serial numbers available.</p>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {product.serialNumbers.map((sn, idx) => (
-                            <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono shadow-sm border bg-white text-[#0a1565] border-slate-200">
+                            <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono shadow-sm border bg-white text-primary border-slate-200">
                               {sn}
                             </span>
                           ))}
@@ -1236,7 +1236,7 @@ export function Inventory() {
         {/* Mobile Pagination Controls */}
         {totalCount > pageSize && (
           <div className="flex md:hidden items-center justify-between py-4 px-4 bg-white border-t border-slate-100">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               {Math.min(page * pageSize, totalCount)} / {totalCount}
             </p>
             <div className="flex items-center gap-2">
@@ -1250,22 +1250,22 @@ export function Inventory() {
       {/* Serial Numbers preview rows */}
       {filteredProducts.some((p) => p.trackingType === "SN" && p.serialNumbers.length > 0) && (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <p className="text-sm font-semibold mb-3" style={{ color: "#0a1565" }}>Serial Number Registry</p>
+          <p className="text-sm font-semibold mb-3 text-primary">Serial Number Registry</p>
           <div className="space-y-3">
             {filteredProducts
               .filter((p) => p.trackingType === "SN" && p.serialNumbers.length > 0)
               .slice(0, 5)
               .map((p) => (
                 <div key={p.id} className="flex items-start gap-3">
-                  <span className="text-xs font-medium text-slate-500 w-32 shrink-0 pt-1 truncate">{p.name}</span>
+                  <span className="text-xs font-medium text-muted-foreground w-32 shrink-0 pt-1 truncate">{p.name}</span>
                   <div className="flex flex-wrap gap-1.5 flex-1">
                     {p.serialNumbers.slice(0, 8).map((sn) => (
-                      <span key={sn} className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-mono" style={{ background: "#f0f5ff", color: "#0a1565", border: "1px solid #c7d5ff" }}>
+                      <span key={sn} className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-mono bg-background text-primary border border-primary-border">
                         {sn}
                       </span>
                     ))}
                     {p.serialNumbers.length > 8 && (
-                      <span className="text-xs text-slate-400 self-center">+{p.serialNumbers.length - 8} more</span>
+                      <span className="text-xs text-muted-foreground self-center">+{p.serialNumbers.length - 8} more</span>
                     )}
                   </div>
                 </div>
@@ -1320,7 +1320,7 @@ export function Inventory() {
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setConfirmConfig(null)}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={() => {
+            <Button className="rounded-xl text-white bg-primary" onClick={() => {
               if (confirmConfig) {
                 confirmConfig.onConfirm();
                 setConfirmConfig(null);

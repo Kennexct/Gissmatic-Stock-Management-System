@@ -116,19 +116,19 @@ export function Reports() {
 
   // ── Action badge config ────────────────────────────────────────
   const actionConfig: Record<string, { label: string; dot: string; bg: string; text: string }> = {
-    "Stock-In":   { label: "Stock In",   dot: "#0d9904", bg: "#f0fff4", text: "#0d6604" },
-    "Stock-Out":  { label: "Stock Out",  dot: "#e05a00", bg: "#fff7ed", text: "#9a3a00" },
-    "Adjustment": { label: "Adjustment", dot: "#1229b3", bg: "#f0f5ff", text: "#0a1565" },
-    "Frozen":     { label: "Frozen",     dot: "#0369a1", bg: "#e0f2fe", text: "#0369a1" },
-    "Released":   { label: "Released",   dot: "#0d9904", bg: "#f0fff4", text: "#0d6604" },
-    "Cancelled":  { label: "Cancelled",  dot: "#64748b", bg: "#f8fafc", text: "#475569" },
-    "Created":    { label: "Created",    dot: "#6b21a8", bg: "#faf5ff", text: "#6b21a8" },
-    "Updated":    { label: "Updated",    dot: "#0369a1", bg: "#f0f9ff", text: "#0369a1" },
-    "Deleted":    { label: "Deleted",    dot: "#dc2626", bg: "#fff1f2", text: "#991b1b" },
+    "Stock-In":   { label: "Stock In",   dot: "var(--success)", bg: "var(--success-soft)", text: "var(--success)" },
+    "Stock-Out":  { label: "Stock Out",  dot: "var(--warning)", bg: "var(--warning-soft)", text: "var(--warning)" },
+    "Adjustment": { label: "Adjustment", dot: "var(--primary-hover)", bg: "var(--background)", text: "var(--primary)" },
+    "Frozen":     { label: "Frozen",     dot: "var(--info)", bg: "var(--info-soft)", text: "var(--info)" },
+    "Released":   { label: "Released",   dot: "var(--success)", bg: "var(--success-soft)", text: "var(--success)" },
+    "Cancelled":  { label: "Cancelled",  dot: "var(--muted-foreground)", bg: "var(--surface-subtle)", text: "var(--muted-foreground)" },
+    "Created":    { label: "Created",    dot: "var(--purple)", bg: "var(--purple-soft)", text: "var(--purple)" },
+    "Updated":    { label: "Updated",    dot: "var(--info)", bg: "var(--info-soft)", text: "var(--info)" },
+    "Deleted":    { label: "Deleted",    dot: "var(--danger)", bg: "var(--danger-soft)", text: "var(--danger-strong)" },
   };
 
   const ActionBadge = ({ action }: { action: string }) => {
-    const cfg = actionConfig[action] || { label: action, dot: "#64748b", bg: "#f8fafc", text: "#475569" };
+    const cfg = actionConfig[action] || { label: action, dot: "var(--muted-foreground)", bg: "var(--surface-subtle)", text: "var(--muted-foreground)" };
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap" style={{ background: cfg.bg, color: cfg.text }}>
         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: cfg.dot }} />
@@ -140,8 +140,8 @@ export function Reports() {
   const ChangeBadge = ({ detail }: { detail: string }) => {
     const isPos = detail.startsWith("+");
     const isNeg = detail.startsWith("-");
-    const bg = isPos ? "#f0fff4" : isNeg ? "#fff7ed" : "#f8fafc";
-    const color = isPos ? "#0d6604" : isNeg ? "#9a3a00" : "#475569";
+    const bg = isPos ? "var(--success-soft)" : isNeg ? "var(--warning-soft)" : "var(--surface-subtle)";
+    const color = isPos ? "var(--success)" : isNeg ? "var(--warning)" : "var(--muted-foreground)";
     return (
       <span className="font-mono text-xs px-2 py-1 rounded-lg font-semibold break-all" style={{ background: bg, color }}>
         {detail}
@@ -226,21 +226,21 @@ export function Reports() {
   return (
     <div className="space-y-6">
       {/* ── Header ── */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2" style={{ color: "#0a1565" }}>
-            <BarChart3 className="h-7 w-7" style={{ color: "#16c60c" }} />
+          <h1 className="flex items-center gap-2 text-primary">
+            <BarChart3 className="h-7 w-7 text-brand" />
             Reports & Analytics
           </h1>
-          <p className="text-slate-500 text-sm mt-0.5">
+          <p className="text-muted-foreground text-sm mt-0.5">
             {auditLogs.length} total events · {products.length} active products
           </p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
-          <Button variant="outline" className="rounded-xl gap-2 border-slate-200 hover:border-[#0a1565] hover:text-[#0a1565]" onClick={exportToPDF}>
+          <Button variant="outline" className="rounded-xl gap-2 border-slate-200 hover:border-primary hover:text-primary" onClick={exportToPDF}>
             <FileDown className="w-4 h-4" />PDF
           </Button>
-          <Button className="rounded-xl gap-2 text-white" style={{ background: "#0a1565" }} onClick={exportToExcel}>
+          <Button className="rounded-xl gap-2 text-white bg-primary" onClick={exportToExcel}>
             <FileDown className="w-4 h-4" />Excel
           </Button>
         </div>
@@ -249,10 +249,10 @@ export function Reports() {
       {/* ── KPI Cards ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { title: "Stock-In",    value: stockInEvents.length,   sub: "Inbound movements", Icon: ArrowDownToLine, accent: "#0d9904", lightBg: "#f0fff4", darkBg: "#0d9904" },
-          { title: "Stock-Out",   value: stockOutEvents.length,  sub: "Outbound movements", Icon: ArrowUpRight,   accent: "#e05a00", lightBg: "#fff7ed", darkBg: "#e05a00" },
-          { title: "Frozen",      value: frozenEvents.length,    sub: `${releasedEvents.length} released · ${cancelledEvents.length} cancelled`, Icon: Snowflake, accent: "#0369a1", lightBg: "#e0f2fe", darkBg: "#0369a1" },
-          { title: "Adjustments", value: adjustmentEvents.length, sub: "Manual changes", Icon: Sliders, accent: "#6b21a8", lightBg: "#faf5ff", darkBg: "#6b21a8" },
+          { title: "Stock-In",    value: stockInEvents.length,   sub: "Inbound movements", Icon: ArrowDownToLine, accent: "var(--success)", lightBg: "var(--success-soft)", darkBg: "var(--success)" },
+          { title: "Stock-Out",   value: stockOutEvents.length,  sub: "Outbound movements", Icon: ArrowUpRight,   accent: "var(--warning)", lightBg: "var(--warning-soft)", darkBg: "var(--warning)" },
+          { title: "Frozen",      value: frozenEvents.length,    sub: `${releasedEvents.length} released · ${cancelledEvents.length} cancelled`, Icon: Snowflake, accent: "var(--info)", lightBg: "var(--info-soft)", darkBg: "var(--info)" },
+          { title: "Adjustments", value: adjustmentEvents.length, sub: "Manual changes", Icon: Sliders, accent: "var(--purple)", lightBg: "var(--purple-soft)", darkBg: "var(--purple)" },
         ].map((s) => (
           <Card key={s.title} className="rounded-2xl border-0 shadow-sm overflow-hidden" style={{ background: s.lightBg }}>
             <CardContent className="p-5">
@@ -260,7 +260,7 @@ export function Reports() {
                 <div>
                   <p className="text-sm font-medium" style={{ color: s.accent }}>{s.title}</p>
                   <p className="font-bold text-2xl mt-0.5 text-slate-900">{s.value}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{s.sub}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{s.sub}</p>
                 </div>
                 <div className="p-2.5 rounded-xl" style={{ background: s.darkBg }}>
                   <s.Icon className="w-5 h-5 text-white" />
@@ -277,13 +277,13 @@ export function Reports() {
         <Card className="lg:col-span-2 rounded-2xl border-slate-100 shadow-sm">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base flex items-center gap-2" style={{ color: "#0a1565" }}>
-                <Calendar className="w-4 h-4 text-slate-400" />
+              <CardTitle className="text-base flex items-center gap-2 text-primary">
+                <Calendar className="w-4 h-4 text-muted-foreground" />
                 7-Day Activity
               </CardTitle>
-              <div className="flex items-center gap-3 text-xs text-slate-500">
-                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "#0d9904" }} />In</span>
-                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "#e05a00" }} />Out</span>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "var(--success)" }} />In</span>
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "var(--warning)" }} />Out</span>
               </div>
             </div>
           </CardHeader>
@@ -291,15 +291,15 @@ export function Reports() {
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} barGap={2} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--muted)" />
+                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} allowDecimals={false} />
                   <Tooltip
-                    contentStyle={{ borderRadius: "10px", border: "1px solid #e2e8f0", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
-                    cursor={{ fill: "#f8fbff" }}
+                    contentStyle={{ borderRadius: "10px", border: "1px solid var(--border-subtle)", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                    cursor={{ fill: "var(--surface-subtle)" }}
                   />
-                  <Bar dataKey="in" name="Stock-In" fill="#0d9904" radius={[4, 4, 0, 0]} maxBarSize={24} />
-                  <Bar dataKey="out" name="Stock-Out" fill="#e05a00" radius={[4, 4, 0, 0]} maxBarSize={24} />
+                  <Bar dataKey="in" name="Stock-In" fill="var(--success)" radius={[4, 4, 0, 0]} maxBarSize={24} />
+                  <Bar dataKey="out" name="Stock-Out" fill="var(--warning)" radius={[4, 4, 0, 0]} maxBarSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -309,22 +309,22 @@ export function Reports() {
         {/* Top Out Movers */}
         <Card className="rounded-2xl border-slate-100 shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2" style={{ color: "#0a1565" }}>
+            <CardTitle className="text-base flex items-center gap-2 text-primary">
               <TrendingDown className="w-4 h-4 text-orange-400" />
               Top Out-Stock Items
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {topOutItems.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-6">No stock-out events recorded</p>
+              <p className="text-sm text-muted-foreground text-center py-6">No stock-out events recorded</p>
             ) : (
               topOutItems.map(([item, count], i) => (
                 <div key={item} className="flex items-center gap-2.5">
-                  <span className="text-xs font-bold w-4 text-slate-400 shrink-0">{i + 1}</span>
+                  <span className="text-xs font-bold w-4 text-muted-foreground shrink-0">{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-slate-700 truncate">{item}</p>
                     <div className="mt-1 h-1.5 rounded-full bg-slate-100">
-                      <div className="h-full rounded-full" style={{ width: `${Math.round((count / maxOut) * 100)}%`, background: "#e05a00" }} />
+                      <div className="h-full rounded-full" style={{ width: `${Math.round((count / maxOut) * 100)}%`, background: "var(--warning)" }} />
                     </div>
                   </div>
                   <span className="text-xs font-semibold shrink-0 text-orange-600">{count}×</span>
@@ -340,17 +340,17 @@ export function Reports() {
         <CardHeader className="pb-0">
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-base" style={{ color: "#0a1565" }}>
+              <CardTitle className="text-base text-primary">
                 Movement Log
               </CardTitle>
-              <span className="text-xs text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">
+              <span className="text-xs text-muted-foreground bg-slate-100 px-2.5 py-1 rounded-full">
                 {filteredLogs.length} record{filteredLogs.length !== 1 ? "s" : ""}
               </span>
             </div>
             {/* Filter bar */}
             <div className="flex flex-col sm:flex-row gap-2 pb-3 border-b border-slate-100">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search product, user, customer, note…"
                   value={searchQuery}
@@ -361,7 +361,7 @@ export function Reports() {
               <div className="flex gap-2">
                 <Select value={actionFilter} onValueChange={setActionFilter}>
                   <SelectTrigger className="rounded-xl w-36 border-slate-200 shrink-0">
-                    <Filter className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                    <Filter className="w-3.5 h-3.5 mr-1 text-muted-foreground" />
                     <SelectValue placeholder="Action" />
                   </SelectTrigger>
                   <SelectContent>
@@ -379,7 +379,7 @@ export function Reports() {
                 </Select>
                 <Select value={dateRange} onValueChange={setDateRange}>
                   <SelectTrigger className="rounded-xl w-32 border-slate-200 shrink-0">
-                    <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                    <Calendar className="w-3.5 h-3.5 mr-1 text-muted-foreground" />
                     <SelectValue placeholder="Date" />
                   </SelectTrigger>
                   <SelectContent>
@@ -397,16 +397,16 @@ export function Reports() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-100" style={{ background: "#f8fbff" }}>
+                <tr className="border-b border-slate-100 bg-surface-subtle">
                   {["Date / Time", "By", "Action", "Product", "Change", "Customer", "Note"].map((h) => (
-                    <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-slate-500 whitespace-nowrap">{h}</th>
+                    <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filteredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-14 text-slate-400">
+                    <td colSpan={7} className="text-center py-14 text-muted-foreground">
                       <ScanLine className="w-10 h-10 mx-auto mb-2 opacity-20" />
                       <p>{query || actionFilter !== "all" ? "No records match your filters" : "No stock movements recorded yet"}</p>
                     </td>
@@ -416,21 +416,21 @@ export function Reports() {
                     const { date, time } = formatTs(log.timestamp);
                     const partNumber = products.find((p) => p.name === log.itemName)?.partNumber;
                     return (
-                      <tr key={log.id} className="border-b border-slate-50 hover:bg-[#f8fbff] transition-colors">
+                      <tr key={log.id} className="border-b border-slate-50 hover:bg-surface-subtle transition-colors">
                         <td className="px-4 py-3 whitespace-nowrap">
                           <p className="text-sm font-medium text-slate-800">{date}</p>
-                          <p className="text-xs text-slate-400">{time}</p>
+                          <p className="text-xs text-muted-foreground">{time}</p>
                         </td>
                         <td className="px-4 py-3">
                           <p className="text-sm font-medium text-slate-800 whitespace-nowrap">{log.userName}</p>
-                          <p className="text-xs text-slate-400 truncate max-w-28">{log.userEmail}</p>
+                          <p className="text-xs text-muted-foreground truncate max-w-28">{log.userEmail}</p>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <ActionBadge action={log.action} />
                         </td>
                         <td className="px-4 py-3">
                           <p className="text-sm font-medium text-slate-800 max-w-36 truncate">{log.itemName}</p>
-                          {partNumber && <p className="text-xs text-slate-400 font-mono">{partNumber}</p>}
+                          {partNumber && <p className="text-xs text-muted-foreground font-mono">{partNumber}</p>}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <ChangeBadge detail={log.changeDetail} />
@@ -438,7 +438,7 @@ export function Reports() {
                         <td className="px-4 py-3">
                           {log.customerName ? (
                             <div className="flex items-center gap-1.5">
-                              <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-xs font-bold" style={{ background: "#16c60c20", color: "#0d6604" }}>
+                              <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-xs font-bold bg-brand-soft text-success">
                                 {log.customerName.charAt(0)}
                               </div>
                               <span className="text-sm text-slate-700 truncate max-w-24">{log.customerName}</span>
@@ -469,22 +469,22 @@ export function Reports() {
         {/* Top Stock-In Items */}
         <Card className="rounded-2xl border-slate-100 shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2" style={{ color: "#0a1565" }}>
+            <CardTitle className="text-base flex items-center gap-2 text-primary">
               <TrendingUp className="w-4 h-4 text-green-500" />
               Top Stock-In Items
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {topInItems.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-6">No stock-in events recorded</p>
+              <p className="text-sm text-muted-foreground text-center py-6">No stock-in events recorded</p>
             ) : (
               topInItems.map(([item, count], i) => (
                 <div key={item} className="flex items-center gap-2.5">
-                  <span className="text-xs font-bold w-4 text-slate-400 shrink-0">{i + 1}</span>
+                  <span className="text-xs font-bold w-4 text-muted-foreground shrink-0">{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-slate-700 truncate">{item}</p>
                     <div className="mt-1 h-1.5 rounded-full bg-slate-100">
-                      <div className="h-full rounded-full" style={{ width: `${Math.round((count / maxIn) * 100)}%`, background: "#0d9904" }} />
+                      <div className="h-full rounded-full" style={{ width: `${Math.round((count / maxIn) * 100)}%`, background: "var(--success)" }} />
                     </div>
                   </div>
                   <span className="text-xs font-semibold shrink-0 text-green-600">{count}×</span>
@@ -497,8 +497,8 @@ export function Reports() {
         {/* Category distribution */}
         <Card className="rounded-2xl border-slate-100 shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2" style={{ color: "#0a1565" }}>
-              <Sliders className="w-4 h-4 text-slate-400" />
+            <CardTitle className="text-base flex items-center gap-2 text-primary">
+              <Sliders className="w-4 h-4 text-muted-foreground" />
               Inventory by Category
             </CardTitle>
           </CardHeader>
@@ -512,17 +512,17 @@ export function Reports() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-xs font-medium text-slate-700 truncate">{cat}</p>
-                      <span className="text-xs text-slate-400 shrink-0 ml-2">{items.length} part{items.length !== 1 ? "s" : ""}</span>
+                      <span className="text-xs text-muted-foreground shrink-0 ml-2">{items.length} part{items.length !== 1 ? "s" : ""}</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-100">
-                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "#0a1565" }} />
+                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--primary)" }} />
                     </div>
                   </div>
-                  <span className="text-xs font-semibold text-slate-500 shrink-0 w-14 text-right">{units.toLocaleString()} u</span>
+                  <span className="text-xs font-semibold text-muted-foreground shrink-0 w-14 text-right">{units.toLocaleString()} u</span>
                 </div>
               );
             })}
-            {products.length === 0 && <p className="text-sm text-slate-400 text-center py-4">No products in inventory</p>}
+            {products.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">No products in inventory</p>}
           </CardContent>
         </Card>
       </div>

@@ -48,23 +48,23 @@ function StatDetailModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
           <h3 className="font-semibold text-slate-900">{title}</h3>
           <button onClick={onClose} aria-label="Close" autoFocus className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
-            <X className="w-4 h-4 text-slate-500" />
+            <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
         <div className="overflow-y-auto flex-1 px-5 py-3 space-y-2">
           {items.length === 0 ? (
-            <p className="text-center text-slate-400 py-8 text-sm">No items to display</p>
+            <p className="text-center text-muted-foreground py-8 text-sm">No items to display</p>
           ) : (
             items.map((item, i) => (
               <div key={i} className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
                 <div>
                   <p className="text-sm font-medium text-slate-800">{item.label}</p>
-                  {item.sublabel && <p className="text-xs text-slate-400 font-mono">{item.sublabel}</p>}
+                  {item.sublabel && <p className="text-xs text-muted-foreground font-mono">{item.sublabel}</p>}
                 </div>
                 {item.badge && (
                   <span
                     className="text-xs font-semibold px-2.5 py-1 rounded-full"
-                    style={{ background: item.badgeColor || "#f0f5ff", color: "#0a1565" }}
+                    style={{ background: item.badgeColor || "var(--background)", color: "var(--primary)" }}
                   >
                     {item.badge}
                   </span>
@@ -74,7 +74,7 @@ function StatDetailModal({
           )}
         </div>
         <div className="px-5 py-4 border-t border-slate-100">
-          <button onClick={onClose} className="w-full text-center text-sm font-medium text-slate-500 hover:text-slate-800 transition-colors">
+          <button onClick={onClose} className="w-full text-center text-sm font-medium text-muted-foreground hover:text-slate-800 transition-colors">
             Close
           </button>
         </div>
@@ -120,8 +120,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       value: totalParts,
       sub: "Unique part numbers",
       Icon: Package,
-      iconBg: "#0a156515",
-      iconColor: "#0a1565",
+      iconBg: "var(--primary-soft)",
+      iconColor: "var(--primary)",
       onClick: undefined as (() => void) | undefined,
     },
     {
@@ -129,9 +129,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       value: outOfStock,
       sub: "Zero stock items",
       Icon: AlertTriangle,
-      iconBg: "#fff7ed",
-      iconColor: "#e05a00",
-      valueColor: outOfStock > 0 ? "#e05a00" : undefined,
+      iconBg: "var(--warning-soft)",
+      iconColor: "var(--warning)",
+      valueColor: outOfStock > 0 ? "var(--warning)" : undefined,
       onClick: undefined as (() => void) | undefined,
     },
     {
@@ -139,8 +139,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       value: totalUnits.toLocaleString(),
       sub: "Available stock",
       Icon: Boxes,
-      iconBg: "#f0fff4",
-      iconColor: "#0d9904",
+      iconBg: "var(--success-soft)",
+      iconColor: "var(--success)",
       onClick: undefined as (() => void) | undefined,
     },
     {
@@ -148,16 +148,16 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       value: frozenStocks.length,
       sub: "Awaiting release",
       Icon: Snowflake,
-      iconBg: "#e0f2fe",
-      iconColor: "#0369a1",
-      valueColor: frozenStocks.length > 0 ? "#0369a1" : undefined,
+      iconBg: "var(--info-soft)",
+      iconColor: "var(--info)",
+      valueColor: frozenStocks.length > 0 ? "var(--info)" : undefined,
       onClick: () => setModalContent({
         title: "Frozen Stock Items",
         items: frozenStocks.map((f) => ({
           label: f.productName,
           sublabel: f.partNumber,
           badge: f.trackingType === "SN" ? `${f.serialNumbers.length} SN` : `${f.quantity} QTY`,
-          badgeColor: "#e0f2fe",
+          badgeColor: "var(--info-soft)",
         })),
       }),
     },
@@ -166,10 +166,10 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ color: "#0a1565" }}>Dashboard</h1>
-          <p className="text-slate-500 text-sm mt-0.5">
+          <h1 style={{ color: "var(--primary)" }}>Dashboard</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">
             {new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
           </p>
         </div>
@@ -178,7 +178,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <Button
               onClick={() => quickActions?.openAddStock()}
               className="rounded-xl gap-2 text-white"
-              style={{ background: "#0a1565" }}
+              style={{ background: "var(--primary)" }}
             >
               <Plus className="w-4 h-4" />Add Stock
             </Button>
@@ -187,7 +187,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <Button
               onClick={() => quickActions?.openOutStock()}
               className="rounded-xl gap-2 font-semibold"
-              style={{ background: "#16c60c", color: "#070e42" }}
+              style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
             >
               <ArrowUpRight className="w-4 h-4" />Out Stock
             </Button>
@@ -229,9 +229,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <div className="p-5">
               <div className="flex items-start justify-between">
                 <div className="space-y-0.5 min-w-0 flex-1">
-                  <p className="text-slate-500 text-sm">{s.title}</p>
-                  <p className="font-semibold text-xl" style={{ color: s.valueColor || "#0a1565" }}>{s.value}</p>
-                  <p className="text-slate-400 text-xs">{s.sub}</p>
+                  <p className="text-muted-foreground text-sm">{s.title}</p>
+                  <p className="font-semibold text-xl" style={{ color: s.valueColor || "var(--primary)" }}>{s.value}</p>
+                  <p className="text-muted-foreground text-xs">{s.sub}</p>
                 </div>
                 <div className="p-2.5 rounded-xl shrink-0" style={{ background: s.iconBg }}>
                   <s.Icon className="w-5 h-5" style={{ color: s.iconColor }} />
@@ -239,8 +239,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               </div>
               {s.onClick && (
                 <div className="mt-3 flex items-center gap-1">
-                  <span className="text-xs font-medium text-[#0a7a04]">View list</span>
-                  <ChevronRight className="w-3 h-3 text-[#0a7a04]" aria-hidden="true" />
+                  <span className="text-xs font-medium text-success">View list</span>
+                  <ChevronRight className="w-3 h-3 text-success" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -249,7 +249,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <button
               key={s.title}
               onClick={s.onClick}
-              className="text-left rounded-2xl border border-slate-200 bg-white transition-colors hover:border-[#c7d5ff]"
+              className="text-left rounded-2xl border border-slate-200 bg-white transition-colors hover:border-primary-border"
             >
               {body}
             </button>
@@ -265,31 +265,31 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2, duration: 0.5 }}>
         <Card className="rounded-2xl border-slate-100 shadow-sm overflow-hidden">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold" style={{ color: "#0a1565" }}>Stock movements per day, last 7 days</CardTitle>
+            <CardTitle className="text-base font-semibold text-primary">Stock movements per day, last 7 days</CardTitle>
           </CardHeader>
           <CardContent className="h-64 pt-4">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData}>
                 <defs>
                   <linearGradient id="colorIns" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0a1565" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="#0a1565" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.1}/>
+                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0}/>
                   </linearGradient>
                   <linearGradient id="colorOuts" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#16c60c" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="#16c60c" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="var(--brand)" stopOpacity={0.1}/>
+                    <stop offset="95%" stopColor="var(--brand)" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--muted)" />
+                <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fill: 'var(--muted-foreground)', fontSize: 11}} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: 'var(--muted-foreground)', fontSize: 11}} />
                 <Tooltip 
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                   itemStyle={{ fontSize: '12px', fontWeight: 600 }}
                 />
                 <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
-                <Area type="monotone" dataKey="ins" stroke="#0a1565" strokeWidth={3} fillOpacity={1} fill="url(#colorIns)" name="Stock-In" />
-                <Area type="monotone" dataKey="outs" stroke="#16c60c" strokeWidth={3} fillOpacity={1} fill="url(#colorOuts)" name="Stock-Out" />
+                <Area type="monotone" dataKey="ins" stroke="var(--primary)" strokeWidth={3} fillOpacity={1} fill="url(#colorIns)" name="Stock-In" />
+                <Area type="monotone" dataKey="outs" stroke="var(--brand)" strokeWidth={3} fillOpacity={1} fill="url(#colorOuts)" name="Stock-Out" />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -301,22 +301,22 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         <Card className="lg:col-span-2 rounded-2xl border-slate-100 shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base" style={{ color: "#0a1565" }}>
-                <Clock className="w-4 h-4 text-slate-400" />
+              <CardTitle className="flex items-center gap-2 text-base text-primary">
+                <Clock className="w-4 h-4 text-muted-foreground" />
                 Recent Stock Movements
               </CardTitle>
               {onNavigate && (
-                <button onClick={() => onNavigate("reports")} className="text-sm hover:underline" style={{ color: "#0d9904" }}>View all</button>
+                <button onClick={() => onNavigate("reports")} className="text-sm hover:underline text-success">View all</button>
               )}
             </div>
           </CardHeader>
           <CardContent className="px-0 pb-0">
             {recentMovements.length === 0 ? (
-              <div className="text-center py-12 text-slate-400">
+              <div className="text-center py-12 text-muted-foreground">
                 <Package2 className="w-10 h-10 mx-auto mb-2 opacity-20" />
                 <p className="text-sm">No movements yet — use Out Stock to get started</p>
                 {canOut && (
-                  <button onClick={() => quickActions?.openOutStock()} className="mt-3 text-sm font-medium hover:underline" style={{ color: "#0d9904" }}>
+                  <button onClick={() => quickActions?.openOutStock()} className="mt-3 text-sm font-medium hover:underline text-success">
                     + Record first movement
                   </button>
                 )}
@@ -324,14 +324,14 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             ) : (
               <div className="divide-y divide-slate-100">
                 {recentMovements.map((sale) => (
-                  <div key={sale.id} className="px-6 py-3.5 flex items-center justify-between hover:bg-[#f8fbff] transition-colors gap-4">
+                  <div key={sale.id} className="px-6 py-3.5 flex items-center justify-between hover:bg-surface-subtle transition-colors gap-4">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#fff7ed" }}>
-                        <TrendingDown className="w-4 h-4" style={{ color: "#e05a00" }} />
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-warning-soft">
+                        <TrendingDown className="w-4 h-4 text-warning" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-slate-900 truncate">{sale.productName}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                           {sale.customerName !== "—" ? `${sale.customerName} · ` : ""}
                           {sale.trackingType === "SN"
                             ? `${sale.quantity} SN${sale.quantity > 1 ? "s" : ""}`
@@ -340,8 +340,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-xs font-mono text-slate-500">{sale.partNumber}</p>
-                      <p className="text-xs text-slate-400">{new Date(sale.timestamp).toLocaleDateString()}</p>
+                      <p className="text-xs font-mono text-muted-foreground">{sale.partNumber}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(sale.timestamp).toLocaleDateString()}</p>
                     </div>
                   </div>
                 ))}
@@ -355,7 +355,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           {/* System overview — clickable items */}
           <Card className="rounded-2xl border-slate-100 shadow-sm">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base" style={{ color: "#0a1565" }}>Records</CardTitle>
+              <CardTitle className="text-base text-primary">Records</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
 
@@ -373,7 +373,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 >
                   <span className="text-sm text-slate-600">{item.label}</span>
                   <div className="flex items-center gap-1">
-                    <span className="font-semibold text-sm" style={{ color: "#0a1565" }}>{item.value}</span>
+                    <span className="font-semibold text-sm text-primary">{item.value}</span>
                     {item.page && <ChevronRight className="w-3 h-3 text-slate-300" />}
                   </div>
                 </button>
@@ -384,7 +384,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
           {/* Frozen stock alert */}
           {frozenStocks.length > 0 && (
-            <Card className="rounded-2xl shadow-sm" style={{ borderColor: "#bae6fd", background: "#e0f2fe" }}>
+            <Card className="rounded-2xl shadow-sm border-info-border bg-info-soft">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base text-sky-800">
                   <Snowflake className="w-4 h-4" />
@@ -396,9 +396,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                   <div key={f.id} className="flex items-center justify-between bg-white/80 p-2.5 rounded-xl border border-sky-100">
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-slate-900 truncate max-w-28">{f.productName}</p>
-                      <p className="text-xs text-slate-400">{f.frozenBy}</p>
+                      <p className="text-xs text-muted-foreground">{f.frozenBy}</p>
                     </div>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" style={{ background: "#e0f2fe", color: "#0369a1", border: "1px solid #bae6fd" }}>
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 bg-info-soft text-info border border-info-border">
                       {f.trackingType === "SN" ? `${f.serialNumbers.length} SN` : `${f.quantity} QTY`}
                     </span>
                   </div>
@@ -417,9 +417,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
           {/* Low / out of stock alert */}
           {lowStockProducts.length > 0 && (
-            <Card className="rounded-2xl shadow-sm" style={{ borderColor: "#fed7aa", background: "#fff7ed" }}>
+            <Card className="rounded-2xl shadow-sm border-warning-border bg-warning-soft">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base" style={{ color: "#9a3a00" }}>
+                <CardTitle className="flex items-center gap-2 text-base text-warning">
                   <AlertTriangle className="w-4 h-4" />
                   Low / Zero Stock ({lowStockProducts.length})
                 </CardTitle>
@@ -434,7 +434,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                   </div>
                 ))
               ) : lowStockProducts.length === 0 ? (
-                <div className="text-center py-8 text-slate-400">
+                <div className="text-center py-8 text-muted-foreground">
                   <CheckCircle className="w-8 h-8 mx-auto mb-2 opacity-20" />
                   <p className="text-sm">All products are well stocked</p>
                 </div>
@@ -446,10 +446,10 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-slate-900 truncate">{p.name}</p>
-                      <p className="text-xs text-slate-500 font-mono mt-0.5">{p.part_number}</p>
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5">{p.part_number}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: p.quantity === 0 ? "#fff1f2" : "#fff7ed", color: p.quantity === 0 ? "#dc2626" : "#ea580c" }}>
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: p.quantity === 0 ? "var(--danger-soft)" : "var(--warning-soft)", color: p.quantity === 0 ? "var(--danger)" : "var(--warning)" }}>
                         {p.quantity} {p.tracking_type === "SN" ? "SN" : "QTY"}
                       </span>
                     </div>
@@ -465,7 +465,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       {/* Category breakdown */}
       <Card className="rounded-2xl border-slate-100 shadow-sm">
         <CardHeader className="pb-4">
-          <CardTitle className="text-base" style={{ color: "#0a1565" }}>Category Breakdown</CardTitle>
+          <CardTitle className="text-base text-primary">Category Breakdown</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -475,16 +475,16 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 <button
                   key={cat.name}
                   onClick={() => onNavigate?.("inventory")}
-                  className="bg-[#f8fbff] rounded-xl p-4 border border-slate-100 text-left hover:border-[#c7d5ff] hover:shadow-sm transition-all"
+                  className="bg-surface-subtle rounded-xl p-4 border border-slate-100 text-left hover:border-primary-border hover:shadow-sm transition-all"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-slate-700">{cat.name}</span>
-                    <span className="text-xs text-slate-400">{cat.value} part{cat.value !== 1 ? "s" : ""}</span>
+                    <span className="text-xs text-muted-foreground">{cat.value} part{cat.value !== 1 ? "s" : ""}</span>
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-1.5 mb-2">
-                    <div className="h-1.5 rounded-full" style={{ width: `${pct}%`, background: "#0a1565" }} />
+                    <div className="h-1.5 rounded-full" style={{ width: `${pct}%`, background: "var(--primary)" }} />
                   </div>
-                  <p className="text-xs text-slate-400">{pct}%</p>
+                  <p className="text-xs text-muted-foreground">{pct}%</p>
                 </button>
               );
             })}
