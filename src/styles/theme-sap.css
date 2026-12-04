@@ -124,6 +124,10 @@
   --sidebar-accent-foreground: #131e29;
   --sidebar-border: #d9d9d9;
   --sidebar-ring: #0032a5;
+  /* Selected nav row: flat light-blue row with a blue edge rail */
+  --nav-active-bg: #ebf5ff;
+  --nav-active-fg: #0057c2;
+  --nav-rail: #0064d9;
 
   /* Re-tint the raw Tailwind palettes the screens still use */
   --color-slate-50: #f5f6f7;
@@ -199,11 +203,6 @@
   background-color: #eaecee;
 }
 
-/* Side navigation: selected item gets the blue indicator bar */
-[data-theme="sap"] aside[aria-label="Main navigation"] a[aria-current="page"] {
-  box-shadow: inset 0.1875rem 0 0 var(--sidebar-primary-foreground);
-  font-weight: 700;
-}
 [data-theme="sap"] aside[aria-label="Main navigation"] {
   border-right: 1px solid var(--sidebar-border);
 }

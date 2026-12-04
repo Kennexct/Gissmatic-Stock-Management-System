@@ -122,7 +122,8 @@ export function Suppliers() {
         </div>
         <Button
           onClick={() => setIsAddModalOpen(true)}
-          className="rounded-xl gap-2 text-white"
+          size="header"
+          className="text-white"
           style={{ background: "var(--primary)" }}
         >
           <Plus className="w-4 h-4" />Add Supplier

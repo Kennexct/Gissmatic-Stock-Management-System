@@ -146,7 +146,7 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
         <div className="flex flex-wrap gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="rounded-xl gap-2 border-slate-200 text-slate-600">
+              <Button variant="outline" size="header" className="border-slate-200 text-slate-600">
                 <Download className="w-4 h-4" /> Export Report
               </Button>
             </DropdownMenuTrigger>
@@ -165,7 +165,8 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
             <Button
               onClick={() => setIsImportOpen(true)}
               variant="outline"
-              className="rounded-xl gap-2 border-slate-200"
+              size="header"
+              className="border-slate-200"
             >
               <Download className="w-4 h-4" />Import
             </Button>
@@ -173,7 +174,8 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
           {canAdd && (
             <Button
               onClick={() => setIsAddOpen(true)}
-              className="rounded-xl gap-2 text-white"
+              size="header"
+              className="text-white"
               style={{ background: "var(--primary)" }}
             >
               <Plus className="w-4 h-4" />Add New Product

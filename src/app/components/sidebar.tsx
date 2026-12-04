@@ -98,14 +98,25 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
         aria-label={collapsed ? link.label : undefined}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "flex min-h-11 w-full items-center gap-3 rounded-xl text-left transition-colors duration-150",
-          collapsed ? "justify-center px-0" : "px-3",
+          "relative flex min-h-10 w-full items-center gap-3 text-left transition-colors duration-150",
+          collapsed ? "justify-center px-0" : "pl-5 pr-3",
           isActive
-            ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
+            ? "bg-[var(--nav-active-bg)] font-semibold text-[var(--nav-active-fg)]"
             : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
         )}
       >
-        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+        {/* Selection rail, flush with the sidebar edge */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-y-0 left-0 w-[3px] bg-[var(--nav-rail)] transition-opacity duration-150",
+            isActive ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <Icon
+          className={cn("h-[18px] w-[18px] shrink-0", isActive && "text-[var(--nav-rail)]")}
+          aria-hidden="true"
+        />
         {!collapsed && <span className="flex-1 text-sm">{link.label}</span>}
       </a>
     );
@@ -122,16 +133,16 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col bg-sidebar transition-[transform,width] duration-300 ease-out lg:sticky lg:top-0 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-screen w-56 flex-col bg-sidebar transition-[transform,width] duration-300 ease-out lg:sticky lg:top-0 lg:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
-          isMinimized ? "lg:w-[72px]" : "lg:w-64"
+          isMinimized ? "lg:w-16" : "lg:w-56"
         )}
         aria-label="Main navigation"
         aria-hidden={hiddenOnMobile || undefined}
         {...(hiddenOnMobile ? { inert: "" } : {})}
       >
         {/* Logo / Branding */}
-        <div className={cn("flex items-center justify-between border-b border-sidebar-border", collapsed ? "flex-col gap-2 px-2 py-3" : "px-4 py-4")}>
+        <div className={cn("flex items-center justify-between border-b border-sidebar-border", collapsed ? "flex-col gap-2 px-2 py-3" : "py-3.5 pl-4 pr-2")}>
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-sidebar-border">
               <img src={logoImage} alt="GISSMATIC" className="h-full w-full object-cover" />
@@ -162,16 +173,16 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
         </div>
 
         {/* Work areas */}
-        <nav className={cn("flex-1 space-y-1 overflow-y-auto py-4", collapsed ? "px-3" : "px-3")} aria-label="Pages">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto py-3" aria-label="Pages">
           {visibleLinks.map(navLink)}
         </nav>
 
         {/* Admin + account */}
-        <div className={cn("space-y-1 border-t border-sidebar-border py-3", collapsed ? "px-3" : "px-3")}>
+        <div className="space-y-0.5 border-t border-sidebar-border py-2">
           {isSuperAdmin && navLink({ id: "settings", label: "Settings", icon: Settings }, visibleLinks.length)}
 
           {!collapsed ? (
-            <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
+            <div className="flex items-center gap-3 py-2 pl-5 pr-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft" aria-hidden="true">
                 <span className="text-sm font-bold text-brand">{initial}</span>
               </div>
@@ -193,8 +204,8 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
             title={collapsed ? "Sign out" : undefined}
             aria-label={collapsed ? "Sign out" : undefined}
             className={cn(
-              "flex min-h-11 w-full items-center gap-3 rounded-xl text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
-              collapsed ? "justify-center" : "px-3"
+              "flex min-h-10 w-full items-center gap-3 text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+              collapsed ? "justify-center" : "pl-5 pr-3"
             )}
           >
             <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />

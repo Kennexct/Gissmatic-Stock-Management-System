@@ -68,7 +68,7 @@ export function Customers() {
           <h1 className="text-primary">Customers</h1>
           <p className="text-muted-foreground text-sm mt-0.5">{customers.length} registered customer{customers.length !== 1 ? "s" : ""}</p>
         </div>
-        <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white bg-primary">
+        <Button onClick={() => setIsAddModalOpen(true)} size="header" className="text-white bg-primary">
           <UserPlus className="w-4 h-4" />Add Customer
         </Button>
       </div>
