@@ -138,7 +138,7 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
       {/* Header */}
       <div className="lg:sticky lg:top-14 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-1 lg:pt-6 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-2 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ color: "var(--primary)" }}>Inventory</h1>
+          <h1 className="text-primary">Inventory</h1>
           <p className="text-muted-foreground text-sm mt-0.5">
             {totalCount} part{totalCount !== 1 ? "s" : ""} · {totalStock.toLocaleString()} total units
           </p>

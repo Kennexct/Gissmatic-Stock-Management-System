@@ -65,7 +65,7 @@ export function Customers() {
       {/* Header */}
       <div className="lg:sticky lg:top-14 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-1 lg:pt-6 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-2 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ color: "var(--primary)" }}>Customers</h1>
+          <h1 className="text-primary">Customers</h1>
           <p className="text-muted-foreground text-sm mt-0.5">{customers.length} registered customer{customers.length !== 1 ? "s" : ""}</p>
         </div>
         <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white bg-primary">

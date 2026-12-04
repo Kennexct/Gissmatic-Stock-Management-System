@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Menu, Search, ArrowDownToLine, ArrowUpFromLine, Snowflake } from "lucide-react";
 import { useQuickActions } from "./global-actions";
 import { CommandMenu } from "./command-menu";
+import { ThemeSwitcher } from "./theme-switcher";
 
 interface TopBarProps {
   pageTitle: string;
@@ -37,7 +38,7 @@ export function TopBar({ pageTitle, onOpenMenu, isMenuOpen, allowedPages }: TopB
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 h-14 shrink-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-30 h-14 shrink-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 sap:border-transparent sap:bg-card sap:shadow-[0_0_0.125rem_0_rgb(34_53_72/0.15),0_0.125rem_0.25rem_0_rgb(34_53_72/0.12)] sap:backdrop-blur-none">
       <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-3 sm:px-5 lg:px-8">
         <button
           type="button"
@@ -50,6 +51,8 @@ export function TopBar({ pageTitle, onOpenMenu, isMenuOpen, allowedPages }: TopB
         </button>
         <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg lg:hidden" />
         <span className="sr-only">{pageTitle}</span>
+        {/* Enterprise theme: product title in the shell bar, as in SAP Fiori */}
+        <span className="hidden whitespace-nowrap text-base font-bold text-foreground sap:lg:mr-4 sap:lg:inline" aria-hidden="true">Stock Management</span>
 
         <button
           type="button"
@@ -100,6 +103,7 @@ export function TopBar({ pageTitle, onOpenMenu, isMenuOpen, allowedPages }: TopB
             )}
           </div>
         )}
+        <ThemeSwitcher />
       </div>
       <CommandMenu open={searchOpen} onOpenChange={setSearchOpen} allowedPages={allowedPages} />
     </header>

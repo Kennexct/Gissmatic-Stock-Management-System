@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./components/auth-context";
 import { GlobalActionsProvider } from "./components/global-actions";
 import { CrudProgressProvider } from "./components/crud-progress";
@@ -16,6 +16,7 @@ import { LandingPage } from "./public/LandingPage";
 import { MotionConfig } from "motion/react";
 import { TopBar } from "./components/top-bar";
 import { useHashRoute, navigateTo, AdminRoute } from "./components/use-hash-route";
+import { applyTheme, getStoredTheme } from "../lib/theme";
 
 // ── Error Boundary ──────────────────────────────────────────────────
 // Catches runtime errors in any child component and shows a recovery UI
@@ -161,6 +162,11 @@ const PAGE_TITLES: Record<string, string> = {
 
 export default function App() {
   const route = useHashRoute();
+
+  // The chosen theme styles the admin app only; the public landing page keeps the brand look.
+  useEffect(() => {
+    applyTheme(route.isAdmin ? getStoredTheme() : "classic", false);
+  }, [route.isAdmin]);
 
   if (!route.isAdmin) {
     return (
