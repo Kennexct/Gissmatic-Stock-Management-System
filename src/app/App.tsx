@@ -72,11 +72,18 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
 }
 
 function AppContent() {
-  const { currentUser, getUserPermissions } = useAuth();
+  const { currentUser, getUserPermissions, authReady } = useAuth();
   const [currentPage, setCurrentPage] = useState("dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarMinimized, setIsSidebarMinimized] = useState(false);
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#f0f5ff" }}>
+        <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-[#0a1565] animate-spin" aria-label="Loading" />
+      </div>
+    );
+  }
   if (!currentUser) return <Login />;
 
   const isSuperAdmin = currentUser.role === "superadmin";

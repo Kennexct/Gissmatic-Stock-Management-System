@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import { User, Product, AuditLog, Supplier, Customer, OutgoingSale, UserPermissions, FrozenStock } from "../../lib/types";
-import { mockUsers, mockProducts, mockAuditLogs, mockSuppliers, mockCustomers, mockOutgoingSales, mockPermissions, defaultCategories, mockFrozenStocks } from "../../lib/mock-data";
+import { defaultCategories } from "../../lib/mock-data";
 import { supabase, supabaseAdmin } from "../../lib/supabase";
+import { applyStockChange } from "../../lib/stock";
 
 interface AuthContextType {
   currentUser: User | null;
@@ -18,15 +19,16 @@ interface AuthContextType {
   logout: () => Promise<void>;
   updateProfile: (name: string, email: string) => Promise<{ success: boolean; error?: string }>;
   updatePassword: (newPass: string) => Promise<{ success: boolean; error?: string }>;
-  addUser: (email: string, name: string, role: string) => Promise<string>;
+  addUser: (email: string, name: string, role: string) => Promise<{ success: boolean; tempPassword?: string; error?: string }>;
   deleteUser: (id: string) => Promise<void>;
+  addAuditLog: (log: Omit<AuditLog, "id" | "timestamp">) => Promise<void>;
   addSupplier: (supplier: Omit<Supplier, "id" | "createdAt">) => void;
   updateSupplier: (id: string, updates: Partial<Supplier>) => void;
-  addCustomer: (customer: Omit<Customer, "id" | "createdAt">) => void;
+  addCustomer: (customer: Omit<Customer, "id" | "createdAt">) => Promise<string>;
   deleteCustomer: (id: string) => void;
   addOutgoingSale: (sale: Omit<OutgoingSale, "id" | "timestamp">) => void;
   addFrozenStock: (frozen: Omit<FrozenStock, "id" | "timestamp">) => void;
-  releaseFrozenStock: (id: string, action: "confirm" | "cancel") => void;
+  releaseFrozenStock: (id: string, action: "confirm" | "cancel") => Promise<void>;
   addCategory: (category: string) => void;
   deleteCategory: (category: string) => void;
   setCurrency: (currency: string) => void;
@@ -34,6 +36,8 @@ interface AuthContextType {
   updateUserPermissions: (userId: string, updates: Partial<UserPermissions>) => void;
   factoryReset: () => Promise<{ success: boolean; error?: string }>;
   isLoading: boolean;
+  /** True once the stored Supabase session (if any) has been checked on page load. */
+  authReady: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -48,6 +52,24 @@ const superadminPermissions: Omit<UserPermissions, "userId"> = {
   canImportProducts: true,
 };
 
+const defaultStaffPermissions: Omit<UserPermissions, "userId"> = {
+  showQuickAddStock: false, showQuickOutStock: false,
+  canAccessDashboard: false,
+  canViewInventory: true, canAddStock: false, canStockIn: false, canOutStock: false, canFreezeStock: false,
+  canViewCustomers: false, canManageCustomers: false,
+  canViewSuppliers: false, canManageSuppliers: false,
+  canViewReports: false, canExportReports: false,
+  canImportProducts: false,
+};
+
+const toUser = (id: string, profile: any): User => ({
+  id,
+  name: profile.name,
+  email: profile.email,
+  role: profile.role || "viewer",
+  createdAt: profile.created_at,
+});
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [users, setUsers] = useState<any[]>([]);
@@ -60,10 +82,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [categories, setCategories] = useState<string[]>([]);
   const [currency, setCurrencyState] = useState<string>("USD");
   const [isLoading, setIsLoading] = useState(true);
+  const [authReady, setAuthReady] = useState(false);
 
+  // Restore an existing Supabase session on page load so a refresh keeps the user signed in,
+  // and clear the user when the session ends (sign-out in another tab, expired refresh token).
   useEffect(() => {
-    // Fetch all cloud data from Supabase on Mount
+    let active = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      const sessionUser = data.session?.user;
+      if (sessionUser) {
+        const { data: profile } = await supabase.from('users').select('*').eq('id', sessionUser.id).maybeSingle();
+        if (active && profile && !profile.requires_password_change) {
+          setCurrentUser(toUser(sessionUser.id, profile));
+        }
+      }
+      if (active) setAuthReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      // Only set state here: calling Supabase inside this callback can deadlock the auth client.
+      if (event === 'SIGNED_OUT') setCurrentUser(null);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Load shared data only once a user is signed in, so row-level security sees an authenticated request.
+  useEffect(() => {
+    if (!currentUser) return;
     const fetchAllFromSupabase = async () => {
+      setIsLoading(true);
       const [usersRes, logsRes, outRes, frozenRes, catsRes, suppRes, custRes, permRes] = await Promise.all([
         supabase.from('users').select('*'),
         supabase.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(500),
@@ -135,14 +184,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           canViewCustomers: db.can_view_customers ?? false, canManageCustomers: db.can_manage_customers ?? false,
           canViewSuppliers: db.can_view_suppliers ?? false, canManageSuppliers: db.can_manage_suppliers ?? false,
           canViewReports: db.can_view_reports ?? false, canExportReports: db.can_export_reports ?? false,
+          canImportProducts: db.can_import_products ?? false,
         })));
       }
       setIsLoading(false);
     };
     fetchAllFromSupabase();
-  }, []);
+  }, [currentUser?.id]);
 
   useEffect(() => {
+    if (!currentUser) return;
     const timers: Record<string, ReturnType<typeof setTimeout>> = {};
     const debounced = (key: string, fn: () => void) => {
       if (timers[key]) clearTimeout(timers[key]);
@@ -194,7 +245,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       Object.values(timers).forEach(clearTimeout);
       clearInterval(pollInterval);
     };
-  }, []);
+  }, [currentUser?.id]);
 
   const login = async (email: string, password: string): Promise<{ success: boolean; needsSetup?: boolean; error?: string }> => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -209,19 +260,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { success: true, needsSetup: true };
     }
 
-    setCurrentUser({
-      id: data.user.id,
-      name: profile.name,
-      email: profile.email,
-      role: profile.role,
-      createdAt: profile.created_at,
-    });
+    setCurrentUser(toUser(data.user.id, profile));
     return { success: true };
   };
 
-  const logout = async () => { 
+  const logout = async () => {
     await supabase.auth.signOut();
-    setCurrentUser(null); 
+    setCurrentUser(null);
+    // Drop the previous user's data so the next sign-in never sees it.
+    setUsers([]);
+    setPermissions([]);
+    setAuditLogs([]);
+    setOutgoingSales([]);
+    setFrozenStocks([]);
+    setSuppliers([]);
+    setCustomers([]);
+    setCategories([]);
   };
 
   const updateProfile = async (name: string, email: string): Promise<{ success: boolean; error?: string }> => {
@@ -261,23 +315,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { success: true };
   };
 
-  const addUser = async (email: string, name: string, role: string): Promise<string> => {
-    const tempPassword = crypto.randomUUID().slice(0, 16) + '!Aa1';
-    const { data: authData, error: authError } = await supabaseAdmin.auth.signUp({ email, password: tempPassword });
-    if (authError || !authData.user) throw new Error(authError?.message || "User creation failed");
+  const addUser = async (email: string, name: string, role: string): Promise<{ success: boolean; tempPassword?: string; error?: string }> => {
+    if (currentUser?.role !== 'superadmin') return { success: false, error: "Only a superadmin can create staff" };
+    try {
+      const tempPassword = crypto.randomUUID().slice(0, 16) + '!Aa1';
+      const { data: authData, error: authError } = await supabaseAdmin.auth.signUp({ email, password: tempPassword });
+      if (authError || !authData.user) return { success: false, error: authError?.message || "User creation failed" };
 
-    await supabase.from('users').insert({ id: authData.user.id, name, email, role, requires_password_change: true });
-    await supabase.from('user_permissions').insert({ user_id: authData.user.id });
-    
-    setUsers([...users, { id: authData.user.id, name, email, role, createdAt: new Date().toISOString() }]);
-    return tempPassword;
+      const { error: profileError } = await supabase.from('users').insert({ id: authData.user.id, name, email, role, requires_password_change: true });
+      if (profileError) return { success: false, error: `Account created but profile failed: ${profileError.message}` };
+      const { error: permError } = await supabase.from('user_permissions').insert({ user_id: authData.user.id });
+      if (permError) console.error('Supabase addUser permissions error:', permError);
+
+      setUsers(prev => [...prev, { id: authData.user!.id, name, email, role, createdAt: new Date().toISOString() }]);
+      return { success: true, tempPassword };
+    } catch (err: any) {
+      return { success: false, error: err?.message || "User creation failed" };
+    }
   };
 
   const deleteUser = async (id: string) => {
-    setUsers(users.filter((u) => u.id !== id));
-    setPermissions(permissions.filter((p) => p.userId !== id));
-    await supabase.from('user_permissions').delete().eq('user_id', id);
-    await supabase.from('users').delete().eq('id', id);
+    setUsers(prev => prev.filter((u) => u.id !== id));
+    setPermissions(prev => prev.filter((p) => p.userId !== id));
+    const { error: permError } = await supabase.from('user_permissions').delete().eq('user_id', id);
+    if (permError) console.error('Supabase deleteUser permissions error:', permError);
+    const { error } = await supabase.from('users').delete().eq('id', id);
+    if (error) throw new Error(error.message);
   };
 
   const addAuditLog = async (logData: Omit<AuditLog, "id" | "timestamp">) => {
@@ -285,7 +348,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const newLog: AuditLog = { ...logData, id: `A${Date.now()}`, timestamp };
     setAuditLogs(prev => [newLog, ...prev]);
     // Sync to Supabase
-    await supabase.from('audit_logs').insert({
+    const { error } = await supabase.from('audit_logs').insert({
       timestamp,
       user_name: logData.userName,
       user_email: logData.userEmail,
@@ -295,6 +358,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       customer_name: logData.customerName || null,
       note: logData.note || null,
     });
+    if (error) throw new Error(`Audit log not saved: ${error.message}`);
   };
 
   const addSupplier = async (supplierData: Omit<Supplier, "id" | "createdAt">) => {
@@ -337,16 +401,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const newCustomer: Customer = { ...customerData, id: tempId, createdAt };
     setCustomers(prev => [...prev, newCustomer]);
     // Sync to Supabase
-    const { data } = await supabase.from('customers').insert({
+    const { data, error } = await supabase.from('customers').insert({
       name: customerData.name, email: customerData.email || null,
       phone: customerData.phone || null, address: customerData.address || null,
       country: customerData.country || null, created_at: createdAt,
     }).select().single();
-    if (data?.id) {
-      setCustomers(prev => prev.map(c => c.id === tempId ? { ...c, id: data.id } : c));
-      return data.id;
+    if (error || !data?.id) {
+      setCustomers(prev => prev.filter(c => c.id !== tempId));
+      throw new Error(error?.message || "Customer not saved");
     }
-    return tempId;
+    setCustomers(prev => prev.map(c => c.id === tempId ? { ...c, id: data.id } : c));
+    return data.id;
   };
 
   const deleteCustomer = async (id: string) => {
@@ -359,7 +424,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const newSale: OutgoingSale = { ...saleData, id: `OS${Date.now()}`, timestamp };
     setOutgoingSales(prev => [newSale, ...prev]);
     // Sync to Supabase
-    await supabase.from('outgoing_sales').insert({
+    const { error } = await supabase.from('outgoing_sales').insert({
       timestamp,
       customer_id: saleData.customerId || null,
       customer_name: saleData.customerName,
@@ -371,6 +436,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       quantity: saleData.quantity,
       note: saleData.note || null,
     });
+    if (error) throw new Error(`Sale not saved: ${error.message}`);
   };
 
   const addFrozenStock = async (frozenData: Omit<FrozenStock, "id" | "timestamp">) => {
@@ -378,7 +444,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const newFrozen: FrozenStock = { ...frozenData, id: `FS${Date.now()}`, timestamp };
     setFrozenStocks(prev => [...prev, newFrozen]);
     // Sync to Supabase
-    const { data } = await supabase.from('frozen_stocks').insert({
+    const { data, error } = await supabase.from('frozen_stocks').insert({
       timestamp,
       product_id: frozenData.productId,
       product_name: frozenData.productName,
@@ -391,6 +457,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       customer_name: frozenData.customerName || null,
       note: frozenData.note || null,
     }).select().single();
+    if (error) throw new Error(`Frozen stock not saved: ${error.message}`);
     // Replace temp ID with real Supabase ID
     if (data?.id) {
       setFrozenStocks(prev => prev.map(f => f.id === newFrozen.id ? { ...f, id: data.id } : f));
@@ -401,27 +468,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const frozen = frozenStocks.find((f) => f.id === id);
     if (!frozen) return;
 
+    // Delete the freeze record first, so a failure here leaves stock unchanged rather than returned twice.
+    const { error: deleteError } = await supabase.from('frozen_stocks').delete().eq('id', id);
+    if (deleteError) throw new Error(`Could not release frozen stock: ${deleteError.message}`);
+    setFrozenStocks(prev => prev.filter((f) => f.id !== id));
+
     if (action === "cancel") {
       // Return stock back to product
-      const { data: product } = await supabase.from('products').select('*').eq('id', frozen.productId).single();
-      if (product) {
+      try {
         if (frozen.trackingType === "SN") {
-          const currentSns = product.serial_numbers || [];
-          await supabase.from('products').update({
-            serial_numbers: [...currentSns, ...frozen.serialNumbers],
-            quantity: product.quantity + frozen.serialNumbers.length,
-          }).eq('id', product.id);
+          await applyStockChange(frozen.productId, { addSerials: frozen.serialNumbers });
         } else {
-          await supabase.from('products').update({ quantity: product.quantity + frozen.quantity }).eq('id', product.id);
+          await applyStockChange(frozen.productId, { quantityDelta: frozen.quantity });
         }
+      } catch (err: any) {
+        throw new Error(`Freeze removed, but stock was not returned to ${frozen.partNumber}: ${err?.message}. Add it back with Stock-In.`);
       }
     }
     // For "confirm", stock was already deducted when frozen, so no product update needed
-
-    // Remove from local state
-    setFrozenStocks(prev => prev.filter((f) => f.id !== id));
-    // Delete from Supabase
-    await supabase.from('frozen_stocks').delete().eq('id', id);
   };
 
   const addCategory = async (category: string) => {
@@ -443,18 +507,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setCurrency = (newCurrency: string) => setCurrencyState(newCurrency);
 
   const getUserPermissions = (userId: string): UserPermissions => {
-    const user = users.find((u) => u.id === userId);
-    if (!user || user.role === "superadmin") return { userId, ...superadminPermissions };
+    // The signed-in user's role comes from their own profile, so it is known even before the user list loads.
+    const user = currentUser?.id === userId ? currentUser : users.find((u) => u.id === userId);
+    if (user?.role === "superadmin") return { userId, ...superadminPermissions };
     const stored = permissions.find((p) => p.userId === userId);
     if (stored) return stored;
-    return {
-      userId, showQuickAddStock: false, showQuickOutStock: false,
-      canAccessDashboard: false, canViewInventory: true, canAddStock: false,
-      canStockIn: false, canOutStock: false, canFreezeStock: false,
-      canViewCustomers: false, canManageCustomers: false,
-      canViewSuppliers: false, canManageSuppliers: false,
-      canViewReports: false, canExportReports: false,
-    };
+    // Unknown user or no stored row: deny by default.
+    return { userId, ...defaultStaffPermissions };
   };
 
   const updateUserPermissions = async (userId: string, updates: Partial<UserPermissions>) => {
@@ -463,7 +522,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (existing) {
         return prev.map(p => p.userId === userId ? { ...p, ...updates } : p);
       }
-      return [...prev, { userId, ...updates } as UserPermissions];
+      return [...prev, { userId, ...defaultStaffPermissions, ...updates }];
     });
     // Sync to Supabase (snake_case mapping)
     const dbPayload: any = { user_id: userId };
@@ -481,6 +540,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (updates.canManageSuppliers !== undefined) dbPayload.can_manage_suppliers = updates.canManageSuppliers;
     if (updates.canViewReports !== undefined) dbPayload.can_view_reports = updates.canViewReports;
     if (updates.canExportReports !== undefined) dbPayload.can_export_reports = updates.canExportReports;
+    if (updates.canImportProducts !== undefined) dbPayload.can_import_products = updates.canImportProducts;
     const { error } = await supabase.from('user_permissions').upsert(dbPayload, { onConflict: 'user_id' });
     if (error) console.error('Supabase updateUserPermissions error:', error);
   };
@@ -491,7 +551,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       // Wipe Supabase Tables (ignoring users/permissions to keep login working)
       // We use .not('id', 'is', null) to match all rows
-      await Promise.all([
+      const results = await Promise.all([
         supabase.from('products').delete().not('id', 'is', null),
         supabase.from('audit_logs').delete().not('id', 'is', null),
         supabase.from('suppliers').delete().not('id', 'is', null),
@@ -500,9 +560,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         supabase.from('frozen_stocks').delete().not('id', 'is', null),
         supabase.from('categories').delete().not('name', 'is', null)
       ]);
+      const failed = results.filter(r => r.error).map(r => r.error!.message);
 
-      // Wipe Local State
-      setProducts([]);
+      // Wipe Local State (products are fetched per page by useProducts, so there is no product list here)
       setAuditLogs([]);
       setSuppliers([]);
       setCustomers([]);
@@ -513,7 +573,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Wipe LocalStorage
       const keysToWipe = ["products_v2", "auditLogs_v2", "suppliers", "customers", "outgoingSales_v2", "frozenStocks"];
       keysToWipe.forEach((k) => localStorage.removeItem(k));
-      
+
+      if (failed.length > 0) return { success: false, error: `Some tables were not wiped: ${failed.join("; ")}` };
       return { success: true };
     } catch (err: any) {
       console.error("Factory Reset Error:", err);
@@ -527,7 +588,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       permissions, categories, currency, login, logout, updateProfile, updatePassword, addUser, deleteUser,
       addAuditLog, addSupplier, updateSupplier, addCustomer, deleteCustomer,
       addOutgoingSale, addFrozenStock, releaseFrozenStock, addCategory, deleteCategory, setCurrency: setCurrencyState,
-      getUserPermissions, updateUserPermissions, factoryReset, isLoading
+      getUserPermissions, updateUserPermissions, factoryReset, isLoading, authReady
     }}>
       {children}
     </AuthContext.Provider>
