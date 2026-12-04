@@ -3,6 +3,7 @@ import { Search, ScanBarcode } from "./icons";
 import { searchProducts } from "../../lib/product-search";
 import { Product } from "../../lib/types";
 import { cn } from "../../lib/utils";
+import { isCoarsePointer } from "../../lib/hooks/useTouchKeyboard";
 
 interface ProductPickerProps {
   id: string;
@@ -96,7 +97,7 @@ export function ProductPicker({
           aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
           aria-describedby={describedBy}
           autoComplete="off"
-          autoFocus={autoFocus}
+          autoFocus={autoFocus && !isCoarsePointer()}
           placeholder={placeholder || "Type a name or part number, or scan"}
           value={value}
           onChange={(e) => { onValueChange(e.target.value); setOpen(true); }}
