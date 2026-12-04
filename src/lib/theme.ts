@@ -31,19 +31,26 @@ export function applyTheme(theme: ThemeId, persist = true) {
   const root = document.documentElement;
   if (theme === "classic") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
-  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute("content", THEMES.find((t) => t.id === theme)!.themeColor);
-  if (!persist) return;
-  try {
-    localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    /* private mode: theme still applies for this visit */
+  if (persist) {
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      /* private mode: theme still applies for this visit */
+    }
   }
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
 }
 
 export function useTheme() {
   const [theme, setThemeState] = useState<ThemeId>(getStoredTheme);
+  // Stay in step when the theme is changed elsewhere (top-bar menu vs. Settings).
+  useEffect(() => {
+    const onChange = () => setThemeState(getStoredTheme());
+    window.addEventListener(THEME_EVENT, onChange);
+    return () => window.removeEventListener(THEME_EVENT, onChange);
+  }, []);
   const setTheme = useCallback((next: ThemeId) => {
     applyTheme(next);
     setThemeState(next);

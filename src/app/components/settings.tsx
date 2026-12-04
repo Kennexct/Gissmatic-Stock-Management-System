@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import {
   Settings as SettingsIcon, User, Bell, Shield,
   Users, UserPlus, Trash2, AlertTriangle, ChevronDown, ChevronUp, Mail, Search, Database,
-  Grid2X2, PlusCircle
+  Grid2X2, PlusCircle, Palette
 } from "./icons";
+import { AppearanceSettings } from "./appearance-settings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
@@ -20,7 +21,7 @@ import { UserRole, User as UserType, UserPermissions } from "../../lib/types";
 import { toast } from "sonner";
 import { supabase } from "../../lib/supabase";
 
-type SettingsTab = "profile" | "security" | "notifications" | "staff" | "data_inventory" | "categories";
+type SettingsTab = "profile" | "appearance" | "security" | "notifications" | "staff" | "data_inventory" | "categories";
 
 const PERMISSION_GROUPS = [
   {
@@ -383,6 +384,7 @@ export function Settings() {
 
   const tabs: { id: SettingsTab; label: string; icon: React.ElementType }[] = [
     { id: "profile", label: "Profile", icon: User },
+    { id: "appearance", label: "Appearance", icon: Palette },
     { id: "security", label: "Security", icon: Shield },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "staff", label: "Staff & Access", icon: Users },
@@ -427,6 +429,9 @@ export function Settings() {
 
         {/* Tab content area */}
         <div className="flex-1 min-w-0 space-y-5">
+
+        {/* Appearance Tab */}
+        {activeTab === "appearance" && <AppearanceSettings />}
 
         {/* Profile Tab */}
         {activeTab === "profile" && (
