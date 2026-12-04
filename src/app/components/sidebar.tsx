@@ -1,12 +1,14 @@
 import React from "react";
 import {
-  LayoutDashboard, Package, Settings, LogOut, Menu, X,
+  LayoutDashboard, Package, Settings, LogOut, X,
   BarChart3, Truck, ShoppingCart, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { useAuth } from "./auth-context";
+import { adminHref } from "./use-hash-route";
 import { cn } from "../../lib/utils";
 
 const logoImage = "/logo.png";
+const DESKTOP_QUERY = "(min-width: 1024px)";
 
 interface SidebarProps {
   currentPage: string;
@@ -23,10 +25,30 @@ interface NavItem {
   icon: React.ElementType;
 }
 
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = React.useState(() => window.matchMedia(DESKTOP_QUERY).matches);
+  React.useEffect(() => {
+    const mql = window.matchMedia(DESKTOP_QUERY);
+    const onChange = () => setIsDesktop(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  return isDesktop;
+}
+
+const roleLabel: Record<string, string> = {
+  superadmin: "Superadmin", manager: "Manager", clerk: "Clerk", viewer: "Viewer",
+};
+
 export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized, onToggleMinimize }: SidebarProps) {
   const { currentUser, logout, getUserPermissions } = useAuth();
   const isSuperAdmin = currentUser?.role === "superadmin";
   const perms = currentUser ? getUserPermissions(currentUser.id) : null;
+  const isDesktop = useIsDesktop();
+  const firstLinkRef = React.useRef<HTMLAnchorElement>(null);
+  const collapsed = isDesktop && isMinimized;
+  // Off-screen drawer on mobile: keep it out of the tab order and away from screen readers.
+  const hiddenOnMobile = !isDesktop && !isOpen;
 
   const allLinks: NavItem[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -36,7 +58,6 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
     { id: "reports", label: "Reports", icon: BarChart3 },
   ];
 
-  // Filter nav items by permissions
   const visibleLinks = allLinks.filter((link) => {
     if (isSuperAdmin) return true;
     if (link.id === "dashboard") return perms?.canAccessDashboard;
@@ -47,191 +68,140 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
     return false;
   });
 
-  const roleLabel: Record<string, string> = {
-    superadmin: "Superadmin", manager: "Manager", clerk: "Clerk", viewer: "Viewer",
-  };
-
-  // Escape closes the mobile drawer
+  // Escape closes the mobile drawer; opening it moves focus inside.
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isDesktop) return;
+    firstLinkRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onToggle(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, onToggle]);
+  }, [isOpen, isDesktop, onToggle]);
 
-  const navigate = (page: string) => {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, page: string) => {
+    // Let modified clicks open a new tab as usual.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
     onNavigate(page);
-    if (window.innerWidth < 1024) onToggle();
+    if (!isDesktop && isOpen) onToggle();
   };
+
+  const navLink = (link: NavItem, index: number) => {
+    const Icon = link.icon;
+    const isActive = currentPage === link.id;
+    return (
+      <a
+        key={link.id}
+        ref={index === 0 ? firstLinkRef : undefined}
+        href={adminHref(link.id)}
+        onClick={(e) => handleNav(e, link.id)}
+        title={collapsed ? link.label : undefined}
+        aria-label={collapsed ? link.label : undefined}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "flex min-h-11 w-full items-center gap-3 rounded-xl text-left transition-colors duration-150",
+          collapsed ? "justify-center px-0" : "px-3",
+          isActive
+            ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
+            : "text-white/70 hover:bg-sidebar-accent hover:text-white"
+        )}
+      >
+        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+        {!collapsed && <span className="flex-1 text-sm">{link.label}</span>}
+      </a>
+    );
+  };
+
+  const initial = currentUser?.name?.charAt(0).toUpperCase();
 
   return (
     <>
       {/* Mobile overlay */}
-      {isOpen && (
-        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onToggle} aria-hidden="true" />
+      {isOpen && !isDesktop && (
+        <div className="fixed inset-0 z-40 bg-black/50" onClick={onToggle} aria-hidden="true" />
       )}
 
-      {/* Sidebar */}
       <aside
         className={cn(
-          "fixed lg:sticky lg:top-0 h-screen inset-y-0 left-0 z-50 flex flex-col transform transition-all duration-300 ease-in-out lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col bg-sidebar transition-[transform,width] duration-300 ease-out lg:sticky lg:top-0 lg:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
-          isMinimized ? "lg:w-16" : "lg:w-64",
-          "w-64"
+          isMinimized ? "lg:w-[72px]" : "lg:w-64"
         )}
-        style={{ background: "var(--primary)" }}
         aria-label="Main navigation"
+        aria-hidden={hiddenOnMobile || undefined}
+        {...(hiddenOnMobile ? { inert: "" } : {})}
       >
         {/* Logo / Branding */}
-        <div className={cn("border-b border-white/[0.07]", isMinimized ? "px-2 pt-4 pb-3" : "px-4 pt-5 pb-4")}>
-          <div className="flex items-center justify-between">
-            <div className={cn("flex items-center gap-2.5", isMinimized && "lg:justify-center lg:w-full")}>
-              <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-white/10">
-                <img src={logoImage} alt="GISSMATIC" className="w-full h-full object-cover" />
-              </div>
-              {!isMinimized && (
-                <div>
-                  <p className="text-white font-semibold tracking-wide text-sm">GISSMATIC</p>
-                  <p className="text-brand/70 text-xs">Automatisierung</p>
-                </div>
-              )}
+        <div className={cn("flex items-center justify-between border-b border-sidebar-border", collapsed ? "flex-col gap-2 px-2 py-3" : "px-4 py-4")}>
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-white/10">
+              <img src={logoImage} alt="GISSMATIC" className="h-full w-full object-cover" />
             </div>
-            <button onClick={onToggle} aria-label="Close menu" className="lg:hidden text-white/60 hover:text-white p-2 rounded-lg hover:bg-white/5">
-              <X className="w-4 h-4" />
-            </button>
-            {/* Desktop minimize toggle */}
-            {!isMinimized && (
-              <button
-                onClick={onToggleMinimize}
-                className="hidden lg:flex text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
-                title="Collapse sidebar"
-                aria-label="Collapse sidebar"
-                aria-expanded={true}
-              >
-                <PanelLeftClose className="w-4 h-4" />
-              </button>
+            {!collapsed && (
+              <div>
+                <p className="text-sm font-semibold tracking-wide text-white">GISSMATIC</p>
+                <p className="text-xs text-brand">Automatisierung</p>
+              </div>
             )}
           </div>
-
-          {/* Expand button when minimized */}
-          {isMinimized && (
-            <div className="hidden lg:flex justify-center mt-2">
-              <button
-                onClick={onToggleMinimize}
-                className="text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
-                title="Expand sidebar"
-                aria-label="Expand sidebar"
-                aria-expanded={false}
-              >
-                <PanelLeftOpen className="w-4 h-4" />
-              </button>
-            </div>
-          )}
+          <button
+            onClick={onToggle}
+            aria-label="Close menu"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-white/70 hover:bg-sidebar-accent hover:text-white lg:hidden"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            onClick={onToggleMinimize}
+            className="hidden h-10 w-10 items-center justify-center rounded-xl text-white/60 transition-colors hover:bg-sidebar-accent hover:text-white lg:flex"
+            title={isMinimized ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={isMinimized ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!isMinimized}
+          >
+            {isMinimized ? <PanelLeftOpen className="h-4 w-4" aria-hidden="true" /> : <PanelLeftClose className="h-4 w-4" aria-hidden="true" />}
+          </button>
         </div>
 
-        {/* Navigation */}
-        <nav className={cn("flex-1 py-4 space-y-0.5 overflow-y-auto", isMinimized ? "px-2" : "px-3")}>
-          {visibleLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = currentPage === link.id;
-            return (
-              <button
-                key={link.id}
-                onClick={() => navigate(link.id)}
-                title={isMinimized ? link.label : undefined}
-                aria-label={isMinimized ? link.label : undefined}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "w-full flex items-center gap-3 rounded-xl transition-all duration-150 text-left group",
-                  isMinimized ? "px-0 py-2.5 justify-center" : "px-3 py-2.5",
-                  isActive
-                    ? "text-brand-foreground font-semibold"
-                    : "text-white/60 hover:bg-white/[0.06] hover:text-white"
-                )}
-                style={isActive ? { background: "var(--brand)" } : {}}
-              >
-                <Icon className="w-4.5 h-4.5 shrink-0" />
-                {!isMinimized && <span className="text-sm flex-1">{link.label}</span>}
-              </button>
-            );
-          })}
-
-          {/* Settings (superadmin only) */}
-          {isSuperAdmin && (
-            <>
-              {isMinimized && <div className="pt-2" />}
-              <button
-                onClick={() => navigate("settings")}
-                title={isMinimized ? "Settings" : undefined}
-                aria-label={isMinimized ? "Settings" : undefined}
-                aria-current={currentPage === "settings" ? "page" : undefined}
-                className={cn(
-                  "w-full flex items-center gap-3 rounded-xl transition-all duration-150 text-left",
-                  isMinimized ? "px-0 py-2.5 justify-center" : "px-3 py-2.5",
-                  currentPage === "settings"
-                    ? "text-brand-foreground font-semibold"
-                    : "text-white/60 hover:bg-white/[0.06] hover:text-white"
-                )}
-                style={currentPage === "settings" ? { background: "var(--brand)" } : {}}
-              >
-                <Settings className="w-4.5 h-4.5 shrink-0" />
-                {!isMinimized && <span className="text-sm flex-1">Settings</span>}
-              </button>
-            </>
-          )}
+        {/* Work areas */}
+        <nav className={cn("flex-1 space-y-1 overflow-y-auto py-4", collapsed ? "px-3" : "px-3")} aria-label="Pages">
+          {visibleLinks.map(navLink)}
         </nav>
 
-        {/* User info + logout */}
-        <div className={cn("py-4 border-t border-white/[0.07]", isMinimized ? "px-2" : "px-3")}>
-          {!isMinimized ? (
-            <>
-              <div className="px-3 py-2.5 rounded-xl bg-white/[0.05] mb-2 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center bg-brand-soft">
-                  <span className="text-brand text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm font-medium truncate">{currentUser?.name}</p>
-                  <span className="text-xs px-1.5 py-0.5 rounded-md font-medium bg-brand-soft text-brand">
-                    {roleLabel[currentUser?.role || "viewer"]}
-                  </span>
-                </div>
+        {/* Admin + account */}
+        <div className={cn("space-y-1 border-t border-sidebar-border py-3", collapsed ? "px-3" : "px-3")}>
+          {isSuperAdmin && navLink({ id: "settings", label: "Settings", icon: Settings }, visibleLinks.length)}
+
+          {!collapsed ? (
+            <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft" aria-hidden="true">
+                <span className="text-sm font-bold text-brand">{initial}</span>
               </div>
-              <button
-                onClick={logout}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/50 hover:bg-white/[0.05] hover:text-white transition-all duration-150"
-              >
-                <LogOut className="w-4 h-4 shrink-0" />
-                <span className="text-sm">Sign Out</span>
-              </button>
-            </>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-white">{currentUser?.name}</p>
+                <p className="text-xs text-white/70">{roleLabel[currentUser?.role || "viewer"]}</p>
+              </div>
+            </div>
           ) : (
-            <div className="flex flex-col items-center gap-2">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-brand-soft">
-                <span className="text-brand text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
+            <div className="flex justify-center py-1" title={currentUser?.name}>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft" aria-hidden="true">
+                <span className="text-sm font-bold text-brand">{initial}</span>
               </div>
-              <button
-                onClick={logout}
-                title="Sign Out"
-                aria-label="Sign out"
-                className="text-white/50 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
             </div>
           )}
+
+          <button
+            onClick={logout}
+            title={collapsed ? "Sign out" : undefined}
+            aria-label={collapsed ? "Sign out" : undefined}
+            className={cn(
+              "flex min-h-11 w-full items-center gap-3 rounded-xl text-white/70 transition-colors hover:bg-sidebar-accent hover:text-white",
+              collapsed ? "justify-center" : "px-3"
+            )}
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {!collapsed && <span className="text-sm">Sign out</span>}
+          </button>
         </div>
       </aside>
-
-      {/* Mobile menu button */}
-      <button
-        onClick={onToggle}
-        aria-label="Open menu"
-        aria-expanded={isOpen}
-        className="lg:hidden fixed top-4 left-4 z-30 w-11 h-11 rounded-xl flex items-center justify-center shadow-md"
-        style={{ background: "var(--primary)" }}
-      >
-        <Menu className="w-5 h-5 text-white" />
-      </button>
     </>
   );
 }

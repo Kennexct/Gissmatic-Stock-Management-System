@@ -9,10 +9,15 @@ interface UseProductsOptions {
   searchQuery?: string;
   category?: string;
   trackingType?: string;
+  /** "out" = zero stock, "low" = 1 to LOW_STOCK_LIMIT - 1, "in" = LOW_STOCK_LIMIT or more. */
+  stockStatus?: string;
 }
 
+/** Below this many units a product counts as low stock (matches the dashboard alert). */
+export const LOW_STOCK_LIMIT = 5;
+
 export function useProducts(options: UseProductsOptions) {
-  const { page, pageSize, searchQuery, category, trackingType } = options;
+  const { page, pageSize, searchQuery, category, trackingType, stockStatus } = options;
   const [products, setProducts] = useState<Product[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,6 +44,9 @@ export function useProducts(options: UseProductsOptions) {
       if (trackingType && trackingType !== 'All') {
         query = query.eq('tracking_type', trackingType);
       }
+      if (stockStatus === 'out') query = query.eq('quantity', 0);
+      if (stockStatus === 'low') query = query.gt('quantity', 0).lt('quantity', LOW_STOCK_LIMIT);
+      if (stockStatus === 'in') query = query.gte('quantity', LOW_STOCK_LIMIT);
 
       // Apply pagination
       const from = (page - 1) * pageSize;
@@ -75,7 +83,7 @@ export function useProducts(options: UseProductsOptions) {
     } finally {
       setIsLoading(false);
     }
-  }, [page, pageSize, searchQuery, category, trackingType]);
+  }, [page, pageSize, searchQuery, category, trackingType, stockStatus]);
 
   useEffect(() => {
     fetchProducts();

@@ -18,12 +18,17 @@ import { toast } from "sonner";
 import { Product, FrozenStock } from "../../lib/types";
 import { supabase } from "../../lib/supabase";
 import { applyStockChange, escapeLike } from "../../lib/stock";
+import { ProductPicker } from "./product-picker";
 
 interface QuickActionsContextType {
-  openAddStock: () => void;
+  openAddStock: (product?: Product) => void;
   openOutStock: (product?: Product) => void;
   openFreezeStock: (product?: Product) => void;
   openFreezeList: () => void;
+  canAdd: boolean;
+  canOut: boolean;
+  canFreeze: boolean;
+  frozenCount: number;
 }
 
 const QuickActionsContext = createContext<QuickActionsContextType | null>(null);
@@ -104,8 +109,6 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
   const canOut = isSuperAdmin || (perms?.showQuickOutStock ?? false);
   const canFreeze = isSuperAdmin || (perms?.canFreezeStock ?? false);
 
-  const [isFabExpanded, setIsFabExpanded] = useState(false);
-
   // ── Add Stock ──
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addPn, setAddPn] = useState("");
@@ -147,34 +150,16 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
   const [releaseAction, setReleaseAction] = useState<"confirm" | "cancel" | null>(null);
   const [releaseCustomerId, setReleaseCustomerId] = useState("");
   const [releaseNote, setReleaseNote] = useState("");
+  // Inline field errors (shown under the field, announced to screen readers)
+  const [addSnError, setAddSnError] = useState("");
+  const [outSnError, setOutSnError] = useState("");
+  const [freezeSnError, setFreezeSnError] = useState("");
+  const [pickerResults, setPickerResults] = useState(-1);
   const [exitConfirm, setExitConfirm] = useState<{ isOpen: boolean; onDiscard: () => void } | null>(null);
 
   const isAddDirty = addPn.trim() !== "" || addSnList.length > 0 || addQty.trim() !== "" || addNote.trim() !== "";
   const isOutDirty = outPn.trim() !== "" || outSelectedSns.length > 0 || outQty.trim() !== "" || outNote.trim() !== "";
   const isFreezeDirty = freezePn.trim() !== "" || freezeSelectedSns.length > 0 || freezeQty.trim() !== "" || freezeNote.trim() !== "";
-
-  // ─── Async Product Search ───
-  const [productSuggestions, setProductSuggestions] = useState<Product[]>([]);
-
-  useEffect(() => {
-    const query = addPn || outPn || freezePn;
-    if (!query || query.length < 2) {
-      setProductSuggestions([]);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      const { data } = await supabase.from('products')
-        .select('*')
-        .ilike('part_number', `%${escapeLike(query)}%`)
-        .limit(10);
-      if (data) {
-        setProductSuggestions(data.map((db: any) => ({
-          id: db.id, partNumber: db.part_number, name: db.name, trackingType: db.tracking_type, quantity: db.quantity, serialNumbers: db.serial_numbers || [], category: db.category, supplierName: db.supplier_name, lastUpdated: db.last_updated
-        })));
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [addPn, outPn, freezePn]);
 
   const handleAddCloseAttempt = () => {
     if (isAddDirty) setExitConfirm({ isOpen: true, onDiscard: () => { setIsAddOpen(false); resetAdd(); setExitConfirm(null); } });
@@ -193,9 +178,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
   // ─── Part number lookup helpers ───
   const lookupProductAsync = async (pn: string): Promise<Product | null> => {
-    const exactMatch = productSuggestions.find(p => p.partNumber.toLowerCase() === pn.toLowerCase().trim());
-    if (exactMatch) return exactMatch;
-    
+    if (pn.trim().length < 2) return null;
     const { data } = await supabase.from('products').select('*').ilike('part_number', escapeLike(pn.trim())).maybeSingle();
     if (data) {
       return { id: data.id, partNumber: data.part_number, name: data.name, trackingType: data.tracking_type, quantity: data.quantity, serialNumbers: data.serial_numbers || [], category: data.category, supplierName: data.supplier_name, lastUpdated: data.last_updated } as Product;
@@ -229,12 +212,22 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
   };
 
   // ─── Reset helpers ───
-  const resetAdd = () => { setAddPn(""); setAddFoundProduct(null); setAddSnInput(""); setAddSnList([]); setAddQty(""); setAddNote(""); };
-  const resetOut = () => { setOutPn(""); setOutFoundProduct(null); setOutSelectedSns([]); setOutSnInput(""); setOutQty(""); setOutCustomerId(""); setOutNote(""); };
-  const resetFreeze = () => { setFreezePn(""); setFreezeFoundProduct(null); setFreezeSelectedSns([]); setFreezeSnInput(""); setFreezeQty(""); setFreezeCustomerId(""); setFreezeNote(""); };
+  const resetAdd = () => { setAddSnError(""); setPickerResults(-1); setAddPn(""); setAddFoundProduct(null); setAddSnInput(""); setAddSnList([]); setAddQty(""); setAddNote(""); };
+  const resetOut = () => { setOutSnError(""); setPickerResults(-1); setOutPn(""); setOutFoundProduct(null); setOutSelectedSns([]); setOutSnInput(""); setOutQty(""); setOutCustomerId(""); setOutNote(""); };
+  const resetFreeze = () => { setFreezeSnError(""); setPickerResults(-1); setFreezePn(""); setFreezeFoundProduct(null); setFreezeSelectedSns([]); setFreezeSnInput(""); setFreezeQty(""); setFreezeCustomerId(""); setFreezeNote(""); };
+
+  // ─── Picked from the product list ───
+  const pickAddProduct = (p: Product) => { setAddPn(p.partNumber); setAddFoundProduct(p); setAddSnList([]); setAddQty(""); setAddSnError(""); };
+  const pickOutProduct = (p: Product) => { setOutPn(p.partNumber); setOutFoundProduct(p); setOutSelectedSns([]); setOutSnInput(""); setOutQty(""); setOutSnError(""); };
+  const pickFreezeProduct = (p: Product) => { setFreezePn(p.partNumber); setFreezeFoundProduct(p); setFreezeSelectedSns([]); setFreezeQty(""); setFreezeSnError(""); };
 
   // ─── Open handlers ───
-  const openAddStock = () => { resetAdd(); setIsAddOpen(true); };
+  const openAddStock = (product?: Product) => {
+    resetAdd();
+    setIsAddOpen(true);
+    // Re-read the product so serial numbers and stock are current (callers may pass a partial row).
+    if (product) handleAddPnChange(product.partNumber);
+  };
   const openOutStock = (product?: Product) => {
     resetOut();
     if (product) { setOutPn(product.partNumber); setOutFoundProduct(product); }
@@ -252,11 +245,12 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
     const sn = addSnInput.trim();
     if (!sn) return;
     if (addFoundProduct && addFoundProduct.serialNumbers.includes(sn)) {
-      toast.error(`SN "${sn}" already exists in inventory`); return;
+      setAddSnError(`${sn} is already in stock for this product.`); return;
     }
-    if (addSnList.includes(sn)) { toast.error(`SN "${sn}" already staged`); return; }
+    if (addSnList.includes(sn)) { setAddSnError(`${sn} is already in the list below.`); return; }
     setAddSnList([...addSnList, sn]);
     setAddSnInput("");
+    setAddSnError("");
   };
 
   // ─── Toggle SN selection (Freeze) ───
@@ -270,13 +264,14 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
     if (!sn) return;
     if (!outFoundProduct) return;
     if (!outFoundProduct.serialNumbers.includes(sn)) {
-      toast.error(`SN "${sn}" not found in this product's inventory`); return;
+      setOutSnError(`${sn} is not in stock for this product.`); return;
     }
     if (outSelectedSns.includes(sn)) {
-      toast.error(`SN "${sn}" already staged for out`); return;
+      setOutSnError(`${sn} is already in the list below.`); return;
     }
     setOutSelectedSns([...outSelectedSns, sn]);
     setOutSnInput("");
+    setOutSnError("");
   };
 
   // ─── Scan SN to freeze (Freeze Stock) ───
@@ -285,13 +280,14 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
     if (!sn) return;
     if (!freezeFoundProduct) return;
     if (!freezeFoundProduct.serialNumbers.includes(sn)) {
-      toast.error(`SN "${sn}" not found in this product's inventory`); return;
+      setFreezeSnError(`${sn} is not in stock for this product.`); return;
     }
     if (freezeSelectedSns.includes(sn)) {
-      toast.error(`SN "${sn}" already staged to freeze`); return;
+      setFreezeSnError(`${sn} is already in the list below.`); return;
     }
     setFreezeSelectedSns([...freezeSelectedSns, sn]);
     setFreezeSnInput("");
+    setFreezeSnError("");
   };
 
   // ─── CONFIRM Add Stock ───
@@ -441,84 +437,9 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
   };
 
   return (
-    <QuickActionsContext.Provider value={{ openAddStock, openOutStock, openFreezeStock, openFreezeList }}>
+    <QuickActionsContext.Provider value={{ openAddStock, openOutStock, openFreezeStock, openFreezeList, canAdd, canOut, canFreeze, frozenCount: frozenStocks.length }}>
       {children}
 
-      {/* Global Datalist for Part Number Autocomplete */}
-      <datalist id="products-list">
-        {productSuggestions.map(p => (
-          <option key={p.id} value={p.partNumber}>{p.name} ({p.quantity} in stock)</option>
-        ))}
-      </datalist>
-
-      {/* ═══ FAB ═══ */}
-      {currentUser && (canAdd || canOut || canFreeze) && (
-        <div className="fixed bottom-6 right-5 z-30 flex flex-col items-end gap-2">
-          {isFabExpanded && (
-            <div className="flex flex-col items-end gap-2 mb-1">
-              {frozenStocks.length > 0 && (canFreeze || isSuperAdmin) && (
-                <button
-                  onClick={() => { setIsFreezeListOpen(true); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-medium text-white relative"
-                  style={{ background: "var(--info-strong)" }}
-                >
-                  <List className="w-4 h-4" />Freeze List
-                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center bg-red-500 text-white">{frozenStocks.length}</span>
-                </button>
-              )}
-              {(canFreeze) && (
-                <button
-                  onClick={() => { setIsFreezeOpen(true); resetFreeze(); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-semibold text-white"
-                  style={{ background: "var(--info)" }}
-                >
-                  <Snowflake className="w-4 h-4" />Freeze Stock
-                </button>
-              )}
-              {canOut && (
-                <button
-                  onClick={() => { setIsOutOpen(true); resetOut(); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-semibold"
-                  style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
-                >
-                  <ArrowUpFromLine className="w-4 h-4" />Out Stock
-                </button>
-              )}
-              {canAdd && (
-                <button
-                  onClick={() => { setIsAddOpen(true); resetAdd(); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white shadow-lg hover:bg-brand-foreground transition-all whitespace-nowrap text-sm font-medium"
-                >
-                  <Plus className="w-4 h-4" />Add Stock
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Freeze list badge (always visible when frozen items exist) */}
-          {!isFabExpanded && frozenStocks.length > 0 && (canFreeze || isSuperAdmin) && (
-            <button
-              onClick={() => setIsFreezeListOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl shadow-lg text-white text-xs font-semibold"
-              style={{ background: "var(--info-strong)" }}
-            >
-              <Snowflake className="w-3.5 h-3.5" />
-              {frozenStocks.length} Frozen
-            </button>
-          )}
-
-          <button
-            onClick={() => setIsFabExpanded(!isFabExpanded)}
-            aria-label={isFabExpanded ? "Close quick actions" : "Open quick actions"}
-            aria-expanded={isFabExpanded}
-            className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-colors"
-            style={{ background: isFabExpanded ? "var(--primary)" : "var(--brand)" }}
-            title="Quick Actions"
-          >
-            {isFabExpanded ? <ChevronDown className="w-6 h-6 text-white" aria-hidden="true" /> : <ChevronUp className="w-6 h-6 text-brand-foreground" aria-hidden="true" />}
-          </button>
-        </div>
-      )}
 
       {/* ═══ ADD STOCK MODAL ═══ */}
       <Dialog open={isAddOpen} onOpenChange={handleAddCloseAttempt}>
@@ -533,8 +454,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 <ArrowDownToLine className="w-5 h-5 text-white" />
               </div>
               <div>
-                <DialogTitle>Stock-In (Existing Product)</DialogTitle>
-                <DialogDescription>Enter an existing part number to add incoming stock</DialogDescription>
+                <DialogTitle>Stock in</DialogTitle>
+                <DialogDescription>Add incoming stock to an existing product</DialogDescription>
               </div>
             </div>
           </DialogHeader>
@@ -542,22 +463,23 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           <div className="space-y-4 py-2">
             {/* Part Number */}
             <div className="space-y-1.5">
-              <Label htmlFor="add-pn" className="text-base">Part Number / Name *</Label>
-              <Input
+              <Label htmlFor="add-pn" className="text-base">Product <span className="text-sm font-normal text-muted-foreground">(required)</span></Label>
+              <ProductPicker
                 id="add-pn"
-                list="products-list"
-                placeholder="Search by name or scan barcode..."
                 value={addPn}
-                onChange={(e) => handleAddPnChange(e.target.value)}
-                className="rounded-xl h-12 text-base font-mono bg-slate-50 border-slate-300 focus:bg-white"
+                onValueChange={handleAddPnChange}
+                onSelect={pickAddProduct}
+                selected={addFoundProduct}
+                onResultsChange={setPickerResults}
+                autoFocus={!addFoundProduct}
               />
             </div>
 
             {/* Not found warning */}
-            {addPn.trim().length > 3 && !addFoundProduct && (
-              <div className="rounded-xl p-3 border border-amber-200 bg-amber-50 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
-                <p className="text-sm text-amber-700">Part number not found. Please register new products via the main Inventory menu.</p>
+            {pickerResults === 0 && !addFoundProduct && (
+              <div className="rounded-xl p-3 border border-warning-border bg-warning-soft flex items-center gap-2" role="status">
+                <AlertTriangle className="w-4 h-4 text-warning shrink-0" aria-hidden="true" />
+                <p className="text-sm text-warning">No product matches. New products are added from Inventory, Add New Product.</p>
               </div>
             )}
 
@@ -568,25 +490,30 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 {/* SN input */}
                 {addFoundProduct.trackingType === "SN" && (
                   <div className="space-y-2">
-                    <Label className="text-base">Scan Serial Numbers *</Label>
+                    <Label htmlFor="add-sn" className="text-base">Serial numbers <span className="text-sm font-normal text-muted-foreground">(required, scan or type, then Enter)</span></Label>
                     <div className="flex gap-2">
                       <Input
+                        id="add-sn"
+                        autoFocus
                         placeholder="Scan or type serial number"
+                        aria-invalid={!!addSnError}
+                        aria-describedby={addSnError ? "add-sn-error" : undefined}
                         value={addSnInput}
-                        onChange={(e) => setAddSnInput(e.target.value)}
+                        onChange={(e) => { setAddSnInput(e.target.value); setAddSnError(""); }}
                         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddSn(); } }}
                         className="rounded-xl h-12 text-base font-mono flex-1 bg-yellow-50 border-yellow-200 focus:bg-white"
                       />
-                      <Button type="button" variant="outline" className="rounded-xl shrink-0 h-12 w-12" onClick={handleAddSn}>
-                        <Plus className="w-4 h-4" />
+                      <Button type="button" variant="outline" className="rounded-xl shrink-0 h-12 w-12" onClick={handleAddSn} aria-label="Add serial number">
+                        <Plus className="w-4 h-4" aria-hidden="true" />
                       </Button>
                     </div>
+                    {addSnError && <p id="add-sn-error" role="alert" className="text-sm font-medium text-danger">{addSnError}</p>}
                     {addSnList.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mt-1">
                         {addSnList.map((sn) => (
                           <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-success-soft text-success border border-success-border">
                             {sn}
-                            <button onClick={() => setAddSnList(addSnList.filter((s) => s !== sn))} className="ml-0.5 hover:text-red-500"><X className="w-3 h-3" /></button>
+                            <button type="button" aria-label={`Remove ${sn}`} onClick={() => setAddSnList(addSnList.filter((s) => s !== sn))} className="-mr-1 ml-0.5 rounded p-1 hover:bg-success-border"><X className="w-3 h-3" aria-hidden="true" /></button>
                           </span>
                         ))}
                       </div>
@@ -599,10 +526,10 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 {/* QTY input */}
                 {addFoundProduct.trackingType === "QTY" && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="add-qty" className="text-base">Quantity to Add *</Label>
-                    <Input id="add-qty" type="number" min="1" placeholder="Enter quantity" value={addQty} onChange={(e) => setAddQty(e.target.value)} className="rounded-xl h-12 text-lg font-bold text-center bg-slate-50 border-slate-300 focus:bg-white" />
+                    <Label htmlFor="add-qty" className="text-base">Quantity to add <span className="text-sm font-normal text-muted-foreground">(required)</span></Label>
+                    <Input id="add-qty" autoFocus inputMode="numeric" type="number" min="1" placeholder="Enter quantity" value={addQty} onChange={(e) => setAddQty(e.target.value)} className="rounded-xl h-12 text-lg font-bold text-center bg-slate-50 border-slate-300 focus:bg-white" />
                     {addQty && parseInt(addQty) > 0 && (
-                      <p className="text-sm font-semibold text-success">New total: {addFoundProduct.quantity + parseInt(addQty)} units</p>
+                      <p className="text-sm font-semibold text-success tabular-nums">Stock after: {addFoundProduct.quantity} → {addFoundProduct.quantity + parseInt(addQty)} units</p>
                     )}
                   </div>
                 )}
@@ -665,11 +592,11 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-brand">
-                <ArrowUpFromLine className="w-5 h-5 text-brand-foreground" />
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary">
+                <ArrowUpFromLine className="w-5 h-5 text-white" aria-hidden="true" />
               </div>
               <div>
-                <DialogTitle>Out Stock</DialogTitle>
+                <DialogTitle>Stock out</DialogTitle>
                 <DialogDescription>Move stock out of inventory</DialogDescription>
               </div>
             </div>
@@ -677,13 +604,21 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="out-pn" className="text-base">Part Number / Name *</Label>
-              <Input id="out-pn" list="products-list" placeholder="Search by name or scan barcode..." value={outPn} onChange={(e) => handleOutPnChange(e.target.value)} className="rounded-xl h-12 text-base font-mono bg-slate-50 border-slate-300 focus:bg-white" />
+              <Label htmlFor="out-pn" className="text-base">Product <span className="text-sm font-normal text-muted-foreground">(required)</span></Label>
+              <ProductPicker
+                id="out-pn"
+                value={outPn}
+                onValueChange={handleOutPnChange}
+                onSelect={pickOutProduct}
+                selected={outFoundProduct}
+                onResultsChange={setPickerResults}
+                autoFocus={!outFoundProduct}
+              />
             </div>
 
-            {outPn.trim().length > 3 && !outFoundProduct && (
-              <div className="rounded-xl p-3 border border-red-200 bg-red-50">
-                <p className="text-sm text-red-600">Part number not found in inventory.</p>
+            {pickerResults === 0 && !outFoundProduct && (
+              <div className="rounded-xl p-3 border border-danger-border bg-danger-soft" role="status">
+                <p className="text-sm text-danger">No product matches that name or part number.</p>
               </div>
             )}
 
@@ -693,26 +628,31 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
                 {outFoundProduct.trackingType === "SN" && (
                   <div className="space-y-2">
-                    <Label className="text-base">Scan Serial Numbers *</Label>
+                    <Label htmlFor="out-sn" className="text-base">Serial numbers <span className="text-sm font-normal text-muted-foreground">(required, scan or type, then Enter)</span></Label>
                     {outFoundProduct.serialNumbers.length === 0 ? (
-                      <p className="text-sm text-red-500 font-semibold">No serial numbers available in inventory.</p>
+                      <p className="text-sm text-danger font-semibold">No serial numbers available in inventory.</p>
                     ) : (
                       <>
                         <div className="flex gap-2">
                           <div className="relative flex-1">
                             <ScanLine className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                             <Input
+                              id="out-sn"
+                              autoFocus
                               placeholder="Scan or type serial number"
+                              aria-invalid={!!outSnError}
+                              aria-describedby={outSnError ? "out-sn-error" : undefined}
                               value={outSnInput}
-                              onChange={(e) => setOutSnInput(e.target.value)}
+                              onChange={(e) => { setOutSnInput(e.target.value); setOutSnError(""); }}
                               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleOutSnScan(); } }}
                               className="rounded-xl h-12 text-base font-mono pl-12 bg-yellow-50 border-yellow-200 focus:bg-white"
                             />
                           </div>
-                          <Button type="button" variant="outline" className="rounded-xl shrink-0 h-12 w-12" onClick={handleOutSnScan}>
-                            <Plus className="w-4 h-4" />
+                          <Button type="button" variant="outline" className="rounded-xl shrink-0 h-12 w-12" onClick={handleOutSnScan} aria-label="Add serial number">
+                            <Plus className="w-4 h-4" aria-hidden="true" />
                           </Button>
                         </div>
+                        {outSnError && <p id="out-sn-error" role="alert" className="text-sm font-medium text-danger">{outSnError}</p>}
                         <p className="text-xs text-muted-foreground">{outFoundProduct.serialNumbers.length} SNs available in inventory</p>
                         {outSelectedSns.length > 0 && (
                           <div className="space-y-1">
@@ -721,8 +661,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                               {outSelectedSns.map((sn) => (
                                 <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-warning-soft text-warning border border-warning-border">
                                   {sn}
-                                  <button onClick={() => setOutSelectedSns(outSelectedSns.filter((s) => s !== sn))} className="hover:text-red-600">
-                                    <X className="w-3 h-3" />
+                                  <button type="button" aria-label={`Remove ${sn}`} onClick={() => setOutSelectedSns(outSelectedSns.filter((s) => s !== sn))} className="-mr-1 rounded p-1 hover:bg-warning-border">
+                                    <X className="w-3 h-3" aria-hidden="true" />
                                   </button>
                                 </span>
                               ))}
@@ -736,29 +676,29 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
                 {outFoundProduct.trackingType === "QTY" && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="out-qty" className="text-base">Quantity to Remove *</Label>
-                    <Input id="out-qty" type="number" min="1" max={outFoundProduct.quantity} placeholder="Enter quantity" value={outQty} onChange={(e) => setOutQty(e.target.value)} className="rounded-xl h-12 text-lg font-bold text-center bg-slate-50 border-slate-300 focus:bg-white" />
+                    <Label htmlFor="out-qty" className="text-base">Quantity to remove <span className="text-sm font-normal text-muted-foreground">(required, {outFoundProduct.quantity} available)</span></Label>
+                    <Input id="out-qty" autoFocus inputMode="numeric" aria-invalid={!!outQty && parseInt(outQty) > outFoundProduct.quantity} aria-describedby="out-qty-help" type="number" min="1" max={outFoundProduct.quantity} placeholder="Enter quantity" value={outQty} onChange={(e) => setOutQty(e.target.value)} className="rounded-xl h-12 text-lg font-bold text-center bg-slate-50 border-slate-300 focus:bg-white" />
                     {outQty && parseInt(outQty) > 0 && parseInt(outQty) <= outFoundProduct.quantity && (
-                      <p className="text-sm font-semibold text-warning">Remaining after out: {outFoundProduct.quantity - parseInt(outQty)} units</p>
+                      <p id="out-qty-help" className="text-sm font-semibold text-foreground tabular-nums">Stock after: {outFoundProduct.quantity} → {outFoundProduct.quantity - parseInt(outQty)} units</p>
                     )}
                     {outQty && parseInt(outQty) > outFoundProduct.quantity && (
-                      <p className="text-sm font-bold text-red-500">Exceeds available stock ({outFoundProduct.quantity})</p>
+                      <p id="out-qty-help" role="alert" className="text-sm font-semibold text-danger">Only {outFoundProduct.quantity} units in stock. Lower the quantity.</p>
                     )}
                   </div>
                 )}
 
                 {/* Customer (optional) */}
                 <div className="space-y-1.5">
-                  <Label>Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Label htmlFor="out-customer">Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
                   <div className="flex gap-2">
                     <Select value={outCustomerId} onValueChange={setOutCustomerId}>
-                      <SelectTrigger className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
+                      <SelectTrigger id="out-customer" className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">— None —</SelectItem>
                         {customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <Button type="button" variant="outline" size="icon" className="rounded-xl shrink-0" onClick={() => { setIsAddCustomerOpen(true); setAddCustomerSource("out"); }}><Plus className="h-4 w-4" /></Button>
+                    <Button type="button" variant="outline" size="icon" className="rounded-xl shrink-0" onClick={() => { setIsAddCustomerOpen(true); setAddCustomerSource("out"); }} aria-label="Add new customer"><Plus className="h-4 w-4" aria-hidden="true" /></Button>
                   </div>
                 </div>
 
@@ -795,8 +735,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               </Button>
             )}
             <Button
-              className="rounded-xl h-12 px-6 text-sm sm:text-base font-bold text-white w-full sm:w-auto"
-              style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
+              className="rounded-xl h-12 px-6 text-sm sm:text-base font-bold w-full sm:w-auto"
               disabled={!canDoOutStock()}
               onClick={() => setConfirmOutOpen(true)}
             >
@@ -874,13 +813,21 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="frz-pn">Part Number *</Label>
-              <Input id="frz-pn" placeholder="e.g. PN-LAPTOP-HP-001" value={freezePn} onChange={(e) => handleFreezePnChange(e.target.value)} className="rounded-xl font-mono" />
+              <Label htmlFor="frz-pn">Product <span className="text-sm font-normal text-muted-foreground">(required)</span></Label>
+              <ProductPicker
+                id="frz-pn"
+                value={freezePn}
+                onValueChange={handleFreezePnChange}
+                onSelect={pickFreezeProduct}
+                selected={freezeFoundProduct}
+                onResultsChange={setPickerResults}
+                autoFocus={!freezeFoundProduct}
+              />
             </div>
 
-            {freezePn.trim().length > 3 && !freezeFoundProduct && (
-              <div className="rounded-xl p-3 border border-red-200 bg-red-50">
-                <p className="text-sm text-red-600">Part number not found in inventory.</p>
+            {pickerResults === 0 && !freezeFoundProduct && (
+              <div className="rounded-xl p-3 border border-danger-border bg-danger-soft" role="status">
+                <p className="text-sm text-danger">No product matches that name or part number.</p>
               </div>
             )}
 
@@ -890,26 +837,30 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
                 {freezeFoundProduct.trackingType === "SN" && (
                   <div className="space-y-2">
-                    <Label>Scan Serial Numbers to Freeze *</Label>
+                    <Label htmlFor="frz-sn">Serial numbers to freeze <span className="text-sm font-normal text-muted-foreground">(required, scan or type, then Enter)</span></Label>
                     {freezeFoundProduct.serialNumbers.length === 0 ? (
-                      <p className="text-sm text-red-500">No serial numbers available.</p>
+                      <p className="text-sm text-danger">No serial numbers available.</p>
                     ) : (
                       <>
                         <div className="flex gap-2">
                           <div className="relative flex-1">
                             <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
+                              id="frz-sn"
                               placeholder="Scan or type serial number…"
+                              aria-invalid={!!freezeSnError}
+                              aria-describedby={freezeSnError ? "frz-sn-error" : undefined}
                               value={freezeSnInput}
-                              onChange={(e) => setFreezeSnInput(e.target.value)}
+                              onChange={(e) => { setFreezeSnInput(e.target.value); setFreezeSnError(""); }}
                               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleFreezeSnScan(); } }}
                               className="rounded-xl font-mono pl-9"
                             />
                           </div>
-                          <Button type="button" variant="outline" className="rounded-xl shrink-0" onClick={handleFreezeSnScan}>
-                            <Plus className="w-4 h-4" />
+                          <Button type="button" variant="outline" className="rounded-xl shrink-0" onClick={handleFreezeSnScan} aria-label="Add serial number">
+                            <Plus className="w-4 h-4" aria-hidden="true" />
                           </Button>
                         </div>
+                        {freezeSnError && <p id="frz-sn-error" role="alert" className="text-sm font-medium text-danger">{freezeSnError}</p>}
                         <p className="text-xs text-muted-foreground">{freezeFoundProduct.serialNumbers.length} SNs available in inventory</p>
                         {freezeSelectedSns.length > 0 && (
                           <div className="space-y-1">
@@ -918,8 +869,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                               {freezeSelectedSns.map((sn) => (
                                 <span key={sn} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-info-soft text-info border border-info-border">
                                   {sn}
-                                  <button onClick={() => setFreezeSelectedSns(freezeSelectedSns.filter((s) => s !== sn))} className="hover:text-red-600">
-                                    <X className="w-3 h-3" />
+                                  <button type="button" aria-label={`Remove ${sn}`} onClick={() => setFreezeSelectedSns(freezeSelectedSns.filter((s) => s !== sn))} className="-mr-1 rounded p-1 hover:bg-info-border">
+                                    <X className="w-3 h-3" aria-hidden="true" />
                                   </button>
                                 </span>
                               ))}
@@ -933,7 +884,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
                 {freezeFoundProduct.trackingType === "QTY" && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="frz-qty">Quantity to Freeze *</Label>
+                    <Label htmlFor="frz-qty">Quantity to freeze <span className="text-sm font-normal text-muted-foreground">(required, {freezeFoundProduct.quantity} available)</span></Label>
                     <Input id="frz-qty" type="number" min="1" max={freezeFoundProduct.quantity} placeholder="Enter quantity" value={freezeQty} onChange={(e) => setFreezeQty(e.target.value)} className="rounded-xl" />
                     {freezeQty && parseInt(freezeQty) > 0 && parseInt(freezeQty) <= freezeFoundProduct.quantity && (
                       <p className="text-xs text-info">Remaining after freeze: {freezeFoundProduct.quantity - parseInt(freezeQty)} units</p>
@@ -942,16 +893,16 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 )}
 
                 <div className="space-y-1.5">
-                  <Label>Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Label htmlFor="frz-customer">Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
                   <div className="flex gap-2">
                     <Select value={freezeCustomerId} onValueChange={setFreezeCustomerId}>
-                      <SelectTrigger className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
+                      <SelectTrigger id="frz-customer" className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">— None —</SelectItem>
                         {customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <Button type="button" variant="outline" size="icon" className="rounded-xl shrink-0" onClick={() => { setIsAddCustomerOpen(true); setAddCustomerSource("freeze"); }}><Plus className="h-4 w-4" /></Button>
+                    <Button type="button" variant="outline" size="icon" className="rounded-xl shrink-0" onClick={() => { setIsAddCustomerOpen(true); setAddCustomerSource("freeze"); }} aria-label="Add new customer"><Plus className="h-4 w-4" aria-hidden="true" /></Button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
@@ -1070,7 +1021,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                         <Button
                           size="sm"
                           variant="outline"
-                          className="rounded-lg text-xs gap-1 border-red-200 text-red-600 hover:bg-red-50"
+                          className="rounded-lg text-xs gap-1 border-danger-border text-danger hover:bg-danger-soft"
                           onClick={() => { setReleasingFrozen(frozen); setReleaseAction("cancel"); }}
                         >
                           <X className="w-3 h-3" />Return Stock
@@ -1109,16 +1060,16 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
+              <Label htmlFor="rel-customer">Customer <span className="text-muted-foreground font-normal">(optional)</span></Label>
               <div className="flex gap-2">
                 <Select value={releaseCustomerId} onValueChange={setReleaseCustomerId}>
-                  <SelectTrigger className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
+                  <SelectTrigger id="rel-customer" className="rounded-xl flex-1"><SelectValue placeholder="Select customer" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">— None —</SelectItem>
                     {customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <Button type="button" variant="outline" size="icon" className="rounded-xl shrink-0" onClick={() => { setIsAddCustomerOpen(true); setAddCustomerSource("release"); }}><Plus className="h-4 w-4" /></Button>
+                <Button type="button" variant="outline" size="icon" className="rounded-xl shrink-0" onClick={() => { setIsAddCustomerOpen(true); setAddCustomerSource("release"); }} aria-label="Add new customer"><Plus className="h-4 w-4" aria-hidden="true" /></Button>
               </div>
             </div>
             <div className="space-y-1.5">
@@ -1140,7 +1091,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         onClose={() => { setReleasingFrozen(null); setReleaseAction(null); }}
         onConfirm={executeRelease}
         title="Return to Stock"
-        icon={<X className="w-5 h-5 text-red-500" />}
+        icon={<X className="w-5 h-5 text-danger" />}
         description={
           releasingFrozen ? (
             <div className="space-y-1">
@@ -1165,7 +1116,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         description="You have unsaved information in this form. Are you sure you want to close it? All progress will be lost."
         confirmLabel="Discard & Exit"
         confirmStyle={{ background: "var(--danger)" }}
-        icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
+        icon={<AlertTriangle className="w-5 h-5 text-danger" />}
       />
     </QuickActionsContext.Provider>
   );

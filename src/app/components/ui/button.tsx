@@ -8,12 +8,12 @@ export interface ButtonProps
 }
 
 const variants = {
-  default: "bg-indigo-600 text-white hover:bg-indigo-700 shadow",
-  destructive: "bg-red-600 text-white hover:bg-red-700 shadow",
-  outline: "border border-slate-300 bg-white hover:bg-slate-50 text-slate-900",
-  secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200",
-  ghost: "hover:bg-slate-100 text-slate-900",
-  link: "text-indigo-600 underline-offset-4 hover:underline",
+  default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-danger-strong",
+  outline: "border border-border bg-card hover:bg-muted text-foreground",
+  secondary: "bg-secondary text-secondary-foreground hover:bg-primary-border",
+  ghost: "hover:bg-muted text-foreground",
+  link: "text-primary underline-offset-4 hover:underline",
 };
 
 const sizes = {
@@ -30,7 +30,7 @@ function buttonVariants({
   className,
 }: { variant?: NonNullable<ButtonProps["variant"]>; size?: NonNullable<ButtonProps["size"]>; className?: string } = {}) {
   return cn(
-    "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     className

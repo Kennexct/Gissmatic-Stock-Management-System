@@ -14,6 +14,8 @@ import { Toaster } from "sonner";
 import { AlertTriangle } from "lucide-react";
 import { LandingPage } from "./public/LandingPage";
 import { MotionConfig } from "motion/react";
+import { TopBar } from "./components/top-bar";
+import { useHashRoute, navigateTo, AdminRoute } from "./components/use-hash-route";
 
 // ── Error Boundary ──────────────────────────────────────────────────
 // Catches runtime errors in any child component and shows a recovery UI
@@ -73,11 +75,17 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
   }
 }
 
-function AppContent() {
+function AppContent({ route }: { route: AdminRoute }) {
   const { currentUser, getUserPermissions, authReady } = useAuth();
-  const [currentPage, setCurrentPage] = useState("dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isSidebarMinimized, setIsSidebarMinimized] = useState(false);
+  const [isSidebarMinimized, setIsSidebarMinimized] = useState(() => localStorage.getItem("sidebar-minimized") === "1");
+
+  const toggleMinimized = () => {
+    setIsSidebarMinimized((v) => {
+      localStorage.setItem("sidebar-minimized", v ? "0" : "1");
+      return !v;
+    });
+  };
 
   if (!authReady) {
     return (
@@ -105,17 +113,17 @@ function AppContent() {
 
   // Default to first allowed page
   const firstAllowed = Array.from(allowedPages)[0] || "inventory";
-  const activePage = allowedPages.has(currentPage) ? currentPage : firstAllowed;
+  const activePage = route.page && allowedPages.has(route.page) ? route.page : firstAllowed;
 
   const renderPage = () => {
     switch (activePage) {
-      case "dashboard": return <Dashboard onNavigate={setCurrentPage} />;
-      case "inventory": return <Inventory />;
+      case "dashboard": return <Dashboard onNavigate={navigateTo} />;
+      case "inventory": return <Inventory routeParams={route.params} />;
       case "customers": return <Customers />;
       case "suppliers": return <Suppliers />;
       case "reports": return <Reports />;
       case "settings": return <Settings />;
-      default: return <Dashboard onNavigate={setCurrentPage} />;
+      default: return <Dashboard onNavigate={navigateTo} />;
     }
   };
 
@@ -124,13 +132,19 @@ function AppContent() {
       <div className="min-h-screen flex bg-background">
         <Sidebar
           currentPage={activePage}
-          onNavigate={setCurrentPage}
+          onNavigate={(page) => navigateTo(page)}
           isOpen={isSidebarOpen}
           onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
           isMinimized={isSidebarMinimized}
-          onToggleMinimize={() => setIsSidebarMinimized(!isSidebarMinimized)}
+          onToggleMinimize={toggleMinimized}
         />
         <main className="flex-1 min-w-0 min-h-screen max-w-full flex flex-col">
+          <TopBar
+            pageTitle={PAGE_TITLES[activePage] || ""}
+            onOpenMenu={() => setIsSidebarOpen(true)}
+            isMenuOpen={isSidebarOpen}
+            allowedPages={Array.from(allowedPages)}
+          />
           <div className="p-4 sm:p-5 lg:p-8 w-full max-w-7xl mx-auto flex-1">
             {renderPage()}
           </div>
@@ -140,18 +154,15 @@ function AppContent() {
   );
 }
 
+const PAGE_TITLES: Record<string, string> = {
+  dashboard: "Dashboard", inventory: "Inventory", customers: "Customers",
+  suppliers: "Suppliers", reports: "Reports", settings: "Settings",
+};
+
 export default function App() {
-  const [currentHash, setCurrentHash] = useState(window.location.hash);
+  const route = useHashRoute();
 
-  React.useEffect(() => {
-    const handleHashChange = () => setCurrentHash(window.location.hash);
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
-  }, []);
-
-  const isAdminRoute = currentHash === "#admin";
-
-  if (!isAdminRoute) {
+  if (!route.isAdmin) {
     return (
       <MotionConfig reducedMotion="user">
         <LandingPage />
@@ -161,15 +172,14 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <ErrorBoundary>
-      <CrudProgressProvider>
-        <AuthProvider>
-          <AppContent />
-          <Toaster position="bottom-left" richColors closeButton />
-        </AuthProvider>
-      </CrudProgressProvider>
-    </ErrorBoundary>
+      <ErrorBoundary>
+        <CrudProgressProvider>
+          <AuthProvider>
+            <AppContent route={route} />
+            <Toaster position="bottom-right" richColors closeButton />
+          </AuthProvider>
+        </CrudProgressProvider>
+      </ErrorBoundary>
     </MotionConfig>
   );
 }
-
