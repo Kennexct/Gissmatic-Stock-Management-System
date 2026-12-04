@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, createContext, useContext, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle } from "./icons";
 
 // ─── Types ─────────────────────────────────────────────────────────
 type CrudAction = "create" | "update" | "delete" | "sync" | "freeze" | "release" | "stock-in" | "stock-out";

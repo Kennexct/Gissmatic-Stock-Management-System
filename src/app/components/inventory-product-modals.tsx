@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, AlertTriangle, Pencil, X, ImageOff, Clock, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { Plus, AlertTriangle, Pencil, X, ImageOff, Clock, ChevronDown, ChevronUp, Trash2 } from "./icons";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";

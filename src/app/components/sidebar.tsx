@@ -2,7 +2,7 @@ import React from "react";
 import {
   LayoutDashboard, Package, Settings, LogOut, X,
   BarChart3, Truck, ShoppingCart, PanelLeftClose, PanelLeftOpen,
-} from "lucide-react";
+} from "./icons";
 import { useAuth } from "./auth-context";
 import { adminHref } from "./use-hash-route";
 import { cn } from "../../lib/utils";

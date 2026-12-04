@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import {
   Plus, ArrowUpFromLine, Snowflake, List, ChevronUp, ChevronDown,
   Package, AlertTriangle, X, Check, ArrowDownToLine, Trash2, ScanLine,
-} from "lucide-react";
+} from "./icons";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -450,7 +450,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary sap:hidden!">
                 <ArrowDownToLine className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -546,7 +546,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           </div>
 
           <DialogFooter>
-            <Button variant="outline" className="rounded-xl h-12 px-6" onClick={() => { setIsAddOpen(false); resetAdd(); }}>Cancel</Button>
+            <Button variant="outline" className="rounded-xl h-12 px-6 sap:sm:order-last sap:border-transparent sap:bg-transparent" onClick={() => { setIsAddOpen(false); resetAdd(); }}>Cancel</Button>
             <Button
               className="rounded-xl h-12 px-8 text-base font-bold text-white w-full sm:w-auto"
               style={{ background: "var(--primary)" }}
@@ -592,7 +592,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary sap:hidden!">
                 <ArrowUpFromLine className="w-5 h-5 text-white" aria-hidden="true" />
               </div>
               <div>
@@ -711,7 +711,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           </div>
 
           <DialogFooter className="flex-wrap sm:space-x-0 gap-2 sm:gap-3 mt-4">
-            <Button variant="outline" className="rounded-xl h-12 px-4 w-full sm:w-auto" onClick={() => { setIsOutOpen(false); resetOut(); }}>Cancel</Button>
+            <Button variant="outline" className="rounded-xl h-12 px-4 w-full sm:w-auto sap:sm:order-last sap:border-transparent sap:bg-transparent" onClick={() => { setIsOutOpen(false); resetOut(); }}>Cancel</Button>
             {outFoundProduct && canFreeze && (
               <Button
                 variant="outline"

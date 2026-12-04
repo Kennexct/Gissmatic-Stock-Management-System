@@ -1,5 +1,5 @@
 import React from "react";
-import { Palette } from "lucide-react";
+import { Palette } from "./icons";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuTrigger,

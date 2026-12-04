@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   UserPlus, Mail, Phone, MapPin, Globe, Calendar, ShoppingCart,
   ChevronDown, ChevronUp, AlertTriangle, Search,
-} from "lucide-react";
+} from "./icons";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -84,9 +84,9 @@ export function Customers() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-muted-foreground text-sm">{stat.title}</p>
-                  <p className="font-semibold text-xl mt-0.5 text-primary">{stat.value}</p>
+                  <p className="font-semibold text-xl mt-0.5 text-primary tabular-nums sap:text-3xl sap:font-normal sap:text-foreground">{stat.value}</p>
                 </div>
-                <div className="p-2.5 rounded-xl" style={{ background: stat.iconBg }}>
+                <div className="p-2.5 rounded-xl sap:hidden!" style={{ background: stat.iconBg }}>
                   <stat.Icon className="w-5 h-5" style={{ color: stat.iconColor }} />
                 </div>
               </div>

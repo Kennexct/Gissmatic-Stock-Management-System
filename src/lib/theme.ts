@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type ThemeId = "classic" | "sap";
 
@@ -8,6 +8,7 @@ export const THEMES: { id: ThemeId; label: string; description: string; themeCol
 ];
 
 const STORAGE_KEY = "gissmatic-theme";
+const THEME_EVENT = "gissmatic-theme-change";
 
 function isThemeId(value: unknown): value is ThemeId {
   return THEMES.some((t) => t.id === value);
@@ -30,6 +31,7 @@ export function applyTheme(theme: ThemeId, persist = true) {
   const root = document.documentElement;
   if (theme === "classic") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute("content", THEMES.find((t) => t.id === theme)!.themeColor);
   if (!persist) return;
@@ -47,4 +49,16 @@ export function useTheme() {
     setThemeState(next);
   }, []);
   return { theme, setTheme };
+}
+
+/** The theme currently on <html>, kept in sync when it changes (for things CSS can't reach, like JS motion). */
+export function useActiveTheme(): ThemeId {
+  const read = () => (document.documentElement.getAttribute("data-theme") === "sap" ? "sap" : "classic");
+  const [active, setActive] = useState<ThemeId>(read);
+  useEffect(() => {
+    const onChange = () => setActive(read());
+    window.addEventListener(THEME_EVENT, onChange);
+    return () => window.removeEventListener(THEME_EVENT, onChange);
+  }, []);
+  return active;
 }

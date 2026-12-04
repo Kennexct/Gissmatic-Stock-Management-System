@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Lock, Mail, Eye, EyeOff, AlertCircle, ScanBarcode, BarChart3, Users, FileSpreadsheet } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff, AlertCircle, ScanBarcode, BarChart3, Users, FileSpreadsheet } from "./icons";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Menu, Search, ArrowDownToLine, ArrowUpFromLine, Snowflake } from "lucide-react";
+import { Menu, Search, ArrowDownToLine, ArrowUpFromLine, Snowflake } from "./icons";
 import { useQuickActions } from "./global-actions";
 import { CommandMenu } from "./command-menu";
 import { ThemeSwitcher } from "./theme-switcher";
@@ -84,7 +84,7 @@ export function TopBar({ pageTitle, onOpenMenu, isMenuOpen, allowedPages }: TopB
                 type="button"
                 onClick={() => actions.openAddStock()}
                 aria-label="Stock in"
-                className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-primary-border bg-card px-3 text-sm font-semibold text-primary hover:bg-primary-soft lg:h-10"
+                className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-primary-border bg-card px-3 text-sm font-semibold text-primary hover:bg-primary-soft lg:h-10 sap:border-[var(--sap-button-border)] sap:hover:bg-[#eaecee]"
               >
                 <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Stock in</span>
@@ -95,7 +95,7 @@ export function TopBar({ pageTitle, onOpenMenu, isMenuOpen, allowedPages }: TopB
                 type="button"
                 onClick={() => actions.openOutStock()}
                 aria-label="Stock out"
-                className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover lg:h-10"
+                className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover lg:h-10 sap:font-bold"
               >
                 <ArrowUpFromLine className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Stock out</span>

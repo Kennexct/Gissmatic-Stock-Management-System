@@ -3,7 +3,7 @@ import {
   Settings as SettingsIcon, User, Bell, Shield,
   Users, UserPlus, Trash2, AlertTriangle, ChevronDown, ChevronUp, Mail, Search, Database,
   Grid2X2, PlusCircle
-} from "lucide-react";
+} from "./icons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
