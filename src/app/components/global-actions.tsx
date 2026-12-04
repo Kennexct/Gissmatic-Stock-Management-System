@@ -759,7 +759,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             ].map((f) => (
               <div key={f.id} className="space-y-1.5">
                 <Label htmlFor={f.id}>{f.l}</Label>
-                <Input id={f.id} placeholder={f.p} value={(newCustomer as any)[f.k]} onChange={(e) => setNewCustomer({ ...newCustomer, [f.k]: e.target.value })} className="rounded-xl" />
+                <Input id={f.id} type={f.k === "phone" ? "tel" : f.k === "email" ? "email" : "text"} placeholder={f.p} value={(newCustomer as any)[f.k]} onChange={(e) => setNewCustomer({ ...newCustomer, [f.k]: e.target.value })} className="rounded-xl" />
               </div>
             ))}
           </div>

@@ -2,3 +2,14 @@
 @import './tailwind.css';
 @import './theme.css';
 @import './theme-sap.css';
+
+/* Tablets: keep dialogs inside the part of the screen the on-screen keyboard
+   leaves visible (--vv-* are set by useTouchKeyboard), and let them scroll. */
+@media (pointer: coarse) {
+  [data-slot="dialog-content"] {
+    top: calc(var(--vv-top, 0px) + var(--vv-height, 100dvh) / 2);
+    max-height: calc(var(--vv-height, 100dvh) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
