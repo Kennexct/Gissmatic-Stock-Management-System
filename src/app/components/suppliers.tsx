@@ -112,7 +112,7 @@ export function Suppliers() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff]/90 backdrop-blur-md -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2" style={{ color: "#0a1565" }}>
             <Truck className="h-7 w-7" style={{ color: "#16c60c" }} />
@@ -123,7 +123,7 @@ export function Suppliers() {
         <Button
           onClick={() => setIsAddModalOpen(true)}
           className="rounded-xl gap-2 text-white"
-          style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+          style={{ background: "#0a1565" }}
         >
           <Plus className="w-4 h-4" />Add Supplier
         </Button>
@@ -155,7 +155,7 @@ export function Suppliers() {
                   <div className="flex items-center gap-3">
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: "linear-gradient(135deg, #0a156515, #16c60c15)" }}
+                      style={{ background: "#0a156514" }}
                     >
                       <span className="font-bold" style={{ color: "#0a1565" }}>
                         {supplier.name.charAt(0).toUpperCase()}
@@ -218,7 +218,7 @@ export function Suppliers() {
             <Button variant="outline" className="rounded-xl" onClick={() => { setIsAddModalOpen(false); setFormData(emptyForm); }}>
               Cancel
             </Button>
-            <Button className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={handleAddSupplier}>
+            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleAddSupplier}>
               Add Supplier
             </Button>
           </DialogFooter>
@@ -242,7 +242,7 @@ export function Suppliers() {
             <Button variant="outline" className="rounded-xl" onClick={() => { setEditingSupplier(null); setEditForm(emptyForm); }}>
               Cancel
             </Button>
-            <Button className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={handleEditSupplier}>
+            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleEditSupplier}>
               Save Changes
             </Button>
           </DialogFooter>

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { 
-  Cpu, Power, Activity, ArrowUpRight, 
+  Cpu, Power, Activity, ArrowDown, 
   Wrench, Lock
 } from 'lucide-react';
 
@@ -41,46 +41,16 @@ export function LandingPage() {
   const heroY = useTransform(scrollYProgress, [0, 0.2], [0, 100]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
 
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
+  // App listens for hashchange, so no full reload is needed
   const navigateToAdmin = () => {
     window.location.hash = "#admin";
-    window.location.reload();
   };
 
   return (
     <div className="min-h-screen bg-[#050505] text-[#e2e8f0] font-sans selection:bg-[#0099ff] selection:text-white overflow-x-hidden relative">
       
-      {/* Engineered Grid Background */}
-      <div 
-        className="fixed inset-0 z-0 pointer-events-none opacity-[0.04]"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, #ffffff 1px, transparent 1px),
-            linear-gradient(to bottom, #ffffff 1px, transparent 1px)
-          `,
-          backgroundSize: '4rem 4rem',
-        }}
-      />
-      
-      {/* Subtle Mouse Follower (Glow) */}
-      <div 
-        className="fixed inset-0 z-0 pointer-events-none transition-opacity duration-300"
-        style={{
-          background: `radial-gradient(600px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(0, 153, 255, 0.08), transparent 40%)`
-        }}
-      />
-
       {/* ── Navigation ── */}
-      <nav className="fixed top-0 w-full z-50 bg-[#050505]/90 backdrop-blur-md border-b border-white/10 mix-blend-difference">
+      <nav className="fixed top-0 w-full z-50 bg-[#050505] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-[#0099ff] flex items-center justify-center">
@@ -89,18 +59,17 @@ export function LandingPage() {
             <span className="font-bold text-xl tracking-widest text-white uppercase">Gissmatic</span>
           </div>
           
-          <div className="hidden md:flex items-center gap-10 text-xs font-mono tracking-widest text-slate-400">
-            <a href="#portfolio" className="hover:text-[#0099ff] transition-colors">PORTFOLIO</a>
-            <a href="#about" className="hover:text-[#0099ff] transition-colors">EXPERTISE</a>
-            <a href="#contact" className="hover:text-[#0099ff] transition-colors">CONTACT</a>
+          <div className="hidden md:flex items-center gap-8 text-sm text-slate-300">
+            <a href="#portfolio" className="hover:text-white transition-colors">Capabilities</a>
+            <a href="#contact" className="hover:text-white transition-colors">Contact</a>
           </div>
 
           <button 
             onClick={navigateToAdmin}
-            className="group flex items-center gap-2 text-xs font-mono tracking-widest text-white hover:text-[#0099ff] transition-colors"
+            className="flex items-center gap-2 text-sm text-white hover:text-[#0099ff] transition-colors"
           >
-            <Lock className="w-3.5 h-3.5" />
-            <span>PORTAL</span>
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Staff login</span>
           </button>
         </div>
       </nav>
@@ -113,14 +82,12 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto w-full">
           <div className="flex items-center gap-4 mb-8">
             <div className="h-[1px] w-12 bg-[#0099ff]"></div>
-            <span className="font-mono text-xs tracking-[0.2em] text-[#0099ff] uppercase">Siemens Solution Partner</span>
+            <span className="text-sm font-medium text-[#0099ff]">Siemens Solution Partner</span>
           </div>
           
           <h1 className="text-6xl md:text-8xl lg:text-[8rem] font-bold tracking-tighter text-white leading-[0.9] mb-8 uppercase">
             Engineering<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-500">
-              Continuity.
-            </span>
+            <span className="text-slate-400">Continuity.</span>
           </h1>
           
           <div className="grid md:grid-cols-2 gap-12 mt-16">
@@ -130,10 +97,10 @@ export function LandingPage() {
             
             <div className="flex flex-col justify-end items-start md:items-end gap-4">
               <a href="#portfolio" className="group flex items-center justify-between w-full md:w-64 px-6 py-4 bg-white text-black font-medium hover:bg-[#0099ff] hover:text-white transition-all duration-300">
-                <span>View Portfolio</span>
-                <ArrowUpRight className="w-5 h-5 group-hover:rotate-45 transition-transform" />
+                <span>View capabilities</span>
+                <ArrowDown className="w-5 h-5" aria-hidden="true" />
               </a>
-              <div className="font-mono text-xs text-slate-500 text-left md:text-right uppercase tracking-widest mt-2">
+              <div className="text-sm text-slate-400 text-left md:text-right mt-2">
                 System Integration &bull; Procurement &bull; Repair
               </div>
             </div>
@@ -146,19 +113,19 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-white/5">
           <div className="pl-0 md:pl-6">
             <div className="text-4xl font-light text-white mb-2">20<span className="text-[#0099ff]">+</span></div>
-            <div className="font-mono text-xs text-slate-500 tracking-widest uppercase">Years Experience</div>
+            <div className="text-sm text-slate-400">Years Experience</div>
           </div>
           <div className="pl-6 md:pl-8">
             <div className="text-4xl font-light text-white mb-2">HMS</div>
-            <div className="font-mono text-xs text-slate-500 tracking-widest uppercase">Authorized Partner</div>
+            <div className="text-sm text-slate-400">Authorized Partner</div>
           </div>
           <div className="pl-6 md:pl-8">
             <div className="text-4xl font-light text-white mb-2">12<span className="text-[#0099ff]">mo</span></div>
-            <div className="font-mono text-xs text-slate-500 tracking-widest uppercase">Warranty Coverage</div>
+            <div className="text-sm text-slate-400">Warranty Coverage</div>
           </div>
           <div className="pl-6 md:pl-8">
             <div className="text-4xl font-light text-white mb-2">24/7</div>
-            <div className="font-mono text-xs text-slate-500 tracking-widest uppercase">Express Delivery</div>
+            <div className="text-sm text-slate-400">Express Delivery</div>
           </div>
         </div>
       </section>
@@ -190,13 +157,13 @@ export function LandingPage() {
                   <div className="font-mono text-[#0099ff] text-xl">{srv.id}</div>
                   
                   <div className="flex-1">
-                    <h3 className="text-2xl font-bold text-white mb-2 uppercase tracking-wide">{srv.title}</h3>
-                    <div className="font-mono text-xs text-[#0099ff] tracking-widest uppercase mb-4">{srv.subtitle}</div>
+                    <h3 className="text-2xl font-bold text-white mb-2">{srv.title}</h3>
+                    <div className="font-mono text-sm text-[#0099ff] mb-4">{srv.subtitle}</div>
                     <p className="text-slate-400 text-sm max-w-2xl leading-relaxed">{srv.desc}</p>
                   </div>
                   
                   <div className="hidden md:flex w-16 h-16 border border-white/10 group-hover:border-[#0099ff]/50 items-center justify-center transition-colors">
-                    <srv.icon className="w-6 h-6 text-slate-500 group-hover:text-[#0099ff] transition-colors" />
+                    <srv.icon className="w-6 h-6 text-slate-500 group-hover:text-[#0099ff] transition-colors" aria-hidden="true" />
                   </div>
                 </div>
               </motion.div>
@@ -219,7 +186,7 @@ export function LandingPage() {
           </div>
           
           <div>
-            <h4 className="font-mono text-xs tracking-widest text-[#0099ff] uppercase mb-8">Headquarters</h4>
+            <h4 className="text-sm font-semibold text-white mb-6">Headquarters</h4>
             <ul className="space-y-4 text-sm text-slate-400">
               <li>26 Sin Ming Lane #03-116</li>
               <li>Midview City</li>
@@ -230,18 +197,15 @@ export function LandingPage() {
           </div>
           
           <div>
-            <h4 className="font-mono text-xs tracking-widest text-[#0099ff] uppercase mb-8">System</h4>
+            <h4 className="text-sm font-semibold text-white mb-6">Staff</h4>
             <ul className="space-y-4 text-sm text-slate-400">
-              <li><button onClick={navigateToAdmin} className="hover:text-white transition-colors flex items-center gap-2"><Lock className="w-3 h-3"/> Staff Login</button></li>
-              <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
+              <li><button onClick={navigateToAdmin} className="hover:text-white transition-colors flex items-center gap-2"><Lock className="w-3 h-3" aria-hidden="true"/> Staff login</button></li>
             </ul>
           </div>
         </div>
         
-        <div className="max-w-7xl mx-auto pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-600 uppercase tracking-widest">
+        <div className="max-w-7xl mx-auto pt-8 border-t border-white/10 text-sm text-slate-500">
           <p>© {new Date().getFullYear()} Gissmatic Automatisierung Pte Ltd</p>
-          <p>Engineered for Precision</p>
         </div>
       </footer>
     </div>

@@ -35,7 +35,7 @@ export function useQuickActions() {
 // ─── Shared Product Card ─────────────────────────────────────────
 function ProductCard({ product }: { product: Product }) {
   return (
-    <div className="rounded-xl p-3 border" style={{ background: "linear-gradient(135deg, #f0f5ff, #eef9ff)", borderColor: "#c7d5ff" }}>
+    <div className="rounded-xl p-3 border" style={{ background: "#f0f5ff", borderColor: "#c7d5ff" }}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold text-sm" style={{ color: "#0a1565" }}>{product.name}</p>
@@ -79,7 +79,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, description, co
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" className="rounded-xl" onClick={onClose}>Cancel</Button>
-          <Button className="rounded-xl text-white" style={confirmStyle || { background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={() => { onConfirm(); onClose(); }}>
+          <Button className="rounded-xl text-white" style={confirmStyle || { background: "#0a1565" }} onClick={() => { onConfirm(); onClose(); }}>
             {confirmLabel}
           </Button>
         </DialogFooter>
@@ -459,8 +459,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               {frozenStocks.length > 0 && (canFreeze || isSuperAdmin) && (
                 <button
                   onClick={() => { setIsFreezeListOpen(true); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg hover:opacity-90 transition-all whitespace-nowrap text-sm font-medium text-white relative"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #5b21b6)" }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-medium text-white relative"
+                  style={{ background: "#075985" }}
                 >
                   <List className="w-4 h-4" />Freeze List
                   <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center bg-red-500 text-white">{frozenStocks.length}</span>
@@ -469,8 +469,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               {(canFreeze) && (
                 <button
                   onClick={() => { setIsFreezeOpen(true); resetFreeze(); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg hover:opacity-90 transition-all whitespace-nowrap text-sm font-semibold text-white"
-                  style={{ background: "linear-gradient(135deg, #0ea5e9, #0369a1)" }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-semibold text-white"
+                  style={{ background: "#0369a1" }}
                 >
                   <Snowflake className="w-4 h-4" />Freeze Stock
                 </button>
@@ -478,8 +478,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
               {canOut && (
                 <button
                   onClick={() => { setIsOutOpen(true); resetOut(); setIsFabExpanded(false); }}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg hover:opacity-90 transition-all whitespace-nowrap text-sm font-semibold"
-                  style={{ background: "linear-gradient(135deg, #16c60c, #0d9904)", color: "#070e42" }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-md hover:opacity-90 transition-opacity whitespace-nowrap text-sm font-semibold"
+                  style={{ background: "#16c60c", color: "#070e42" }}
                 >
                   <ArrowUpFromLine className="w-4 h-4" />Out Stock
                 </button>
@@ -500,7 +500,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             <button
               onClick={() => setIsFreezeListOpen(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl shadow-lg text-white text-xs font-semibold"
-              style={{ background: "linear-gradient(135deg, #7c3aed, #5b21b6)" }}
+              style={{ background: "#075985" }}
             >
               <Snowflake className="w-3.5 h-3.5" />
               {frozenStocks.length} Frozen
@@ -509,11 +509,13 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
 
           <button
             onClick={() => setIsFabExpanded(!isFabExpanded)}
-            className="w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-105 active:scale-95"
-            style={{ background: isFabExpanded ? "linear-gradient(135deg, #0a1565, #070e42)" : "linear-gradient(135deg, #16c60c, #0d9904)" }}
+            aria-label={isFabExpanded ? "Close quick actions" : "Open quick actions"}
+            aria-expanded={isFabExpanded}
+            className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-colors"
+            style={{ background: isFabExpanded ? "#0a1565" : "#16c60c" }}
             title="Quick Actions"
           >
-            {isFabExpanded ? <ChevronDown className="w-6 h-6 text-white" /> : <ChevronUp className="w-6 h-6 text-white" />}
+            {isFabExpanded ? <ChevronDown className="w-6 h-6 text-white" aria-hidden="true" /> : <ChevronUp className="w-6 h-6 text-[#070e42]" aria-hidden="true" />}
           </button>
         </div>
       )}
@@ -527,7 +529,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#0a1565" }}>
                 <ArrowDownToLine className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -554,7 +556,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             {/* Not found warning */}
             {addPn.trim().length > 3 && !addFoundProduct && (
               <div className="rounded-xl p-3 border border-amber-200 bg-amber-50 flex items-center gap-2">
-                <span className="text-amber-600 text-lg">⚠️</span>
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
                 <p className="text-sm text-amber-700">Part number not found. Please register new products via the main Inventory menu.</p>
               </div>
             )}
@@ -569,7 +571,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                     <Label className="text-base">Scan Serial Numbers *</Label>
                     <div className="flex gap-2">
                       <Input
-                        placeholder="Scan Barcode Here 🎯"
+                        placeholder="Scan or type serial number"
                         value={addSnInput}
                         onChange={(e) => setAddSnInput(e.target.value)}
                         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddSn(); } }}
@@ -620,7 +622,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             <Button variant="outline" className="rounded-xl h-12 px-6" onClick={() => { setIsAddOpen(false); resetAdd(); }}>Cancel</Button>
             <Button
               className="rounded-xl h-12 px-8 text-base font-bold text-white w-full sm:w-auto"
-              style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+              style={{ background: "#0a1565" }}
               disabled={!canDoAddStock()}
               onClick={() => setConfirmAddOpen(true)}
             >
@@ -651,7 +653,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           </div>
         }
         confirmLabel="Confirm Add Stock"
-        confirmStyle={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+        confirmStyle={{ background: "#0a1565" }}
       />
 
       {/* ═══ OUT STOCK MODAL ═══ */}
@@ -663,8 +665,8 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, #16c60c, #0d9904)" }}>
-                <ArrowUpFromLine className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#16c60c" }}>
+                <ArrowUpFromLine className="w-5 h-5 text-[#070e42]" />
               </div>
               <div>
                 <DialogTitle>Out Stock</DialogTitle>
@@ -700,7 +702,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                           <div className="relative flex-1">
                             <ScanLine className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                             <Input
-                              placeholder="Scan Barcode Here 🎯"
+                              placeholder="Scan or type serial number"
                               value={outSnInput}
                               onChange={(e) => setOutSnInput(e.target.value)}
                               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleOutSnScan(); } }}
@@ -794,7 +796,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             )}
             <Button
               className="rounded-xl h-12 px-6 text-sm sm:text-base font-bold text-white w-full sm:w-auto"
-              style={{ background: "linear-gradient(135deg, #16c60c, #0d9904)" }}
+              style={{ background: "#16c60c", color: "#070e42" }}
               disabled={!canDoOutStock()}
               onClick={() => setConfirmOutOpen(true)}
             >
@@ -824,7 +826,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setIsAddCustomerOpen(false)}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={handleAddCustomer}>Add Customer</Button>
+            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleAddCustomer}>Add Customer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -848,7 +850,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           ) : "Are you sure?"
         }
         confirmLabel="Confirm Out Stock"
-        confirmStyle={{ background: "linear-gradient(135deg, #16c60c, #0d9904)" }}
+        confirmStyle={{ background: "#16c60c", color: "#070e42" }}
       />
 
       {/* ═══ FREEZE STOCK MODAL ═══ */}
@@ -860,7 +862,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         >
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, #0ea5e9, #0369a1)" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#0369a1" }}>
                 <Snowflake className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -964,7 +966,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
             <Button variant="outline" className="rounded-xl" onClick={() => { setIsFreezeOpen(false); resetFreeze(); }}>Cancel</Button>
             <Button
               className="rounded-xl text-white font-semibold"
-              style={{ background: "linear-gradient(135deg, #0ea5e9, #0369a1)" }}
+              style={{ background: "#0369a1" }}
               disabled={!canDoFreezeStock()}
               onClick={() => setConfirmFreezeOpen(true)}
             >
@@ -994,7 +996,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           ) : "Are you sure?"
         }
         confirmLabel="Freeze"
-        confirmStyle={{ background: "linear-gradient(135deg, #0ea5e9, #0369a1)" }}
+        confirmStyle={{ background: "#0369a1" }}
       />
 
       {/* ═══ FREEZE LIST MODAL ═══ */}
@@ -1002,7 +1004,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, #7c3aed, #5b21b6)" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "#075985" }}>
                 <List className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -1023,7 +1025,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                 {frozenStocks.map((frozen) => (
                   <div key={frozen.id} className="rounded-xl border border-slate-200 overflow-hidden">
                     <div className="p-4 flex flex-col sm:flex-row sm:items-start gap-3">
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "linear-gradient(135deg, #e0f2fe, #bae6fd)" }}>
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#e0f2fe" }}>
                         <Snowflake className="w-4 h-4 text-sky-600" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -1054,7 +1056,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
                         <Button
                           size="sm"
                           className="rounded-lg text-xs text-white gap-1"
-                          style={{ background: "linear-gradient(135deg, #16c60c, #0d9904)" }}
+                          style={{ background: "#16c60c", color: "#070e42" }}
                           onClick={() => {
                             setReleasingFrozen(frozen);
                             setReleaseAction("confirm");
@@ -1126,7 +1128,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => { setReleasingFrozen(null); setReleaseAction(null); }}>Cancel</Button>
-            <Button className="rounded-xl text-white font-semibold" style={{ background: "linear-gradient(135deg, #16c60c, #0d9904)" }} onClick={executeRelease}>
+            <Button className="rounded-xl text-white font-semibold" style={{ background: "#16c60c", color: "#070e42" }} onClick={executeRelease}>
               <Check className="w-4 h-4 mr-1.5" />Confirm Out Stock
             </Button>
           </DialogFooter>
@@ -1151,7 +1153,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
           ) : ""
         }
         confirmLabel="Return to Stock"
-        confirmStyle={{ background: "linear-gradient(135deg, #dc2626, #b91c1c)" }}
+        confirmStyle={{ background: "#dc2626" }}
       />
 
       {/* Discard Changes Confirmation */}
@@ -1162,7 +1164,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         title="Discard Changes?"
         description="You have unsaved information in this form. Are you sure you want to close it? All progress will be lost."
         confirmLabel="Discard & Exit"
-        confirmStyle={{ background: "linear-gradient(135deg, #ef4444, #b91c1c)" }}
+        confirmStyle={{ background: "#dc2626" }}
         icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
       />
     </QuickActionsContext.Provider>

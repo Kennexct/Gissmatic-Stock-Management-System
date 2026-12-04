@@ -85,7 +85,7 @@ function PermissionToggle({ value, onChange }: { value: boolean; onChange: (v: b
     >
       <div
         className="w-full h-full rounded-full transition-colors"
-        style={{ background: value ? "linear-gradient(135deg, #16c60c, #0d9904)" : "#cbd5e1" }}
+        style={{ background: value ? "#16c60c" : "#cbd5e1" }}
       />
       <div
         className="absolute top-0.5 rounded-full bg-white shadow-sm transition-all"
@@ -138,7 +138,7 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
         onClick={() => setExpanded(!expanded)}
         className="w-full px-4 sm:px-5 py-4 flex items-center gap-3 sm:gap-4 hover:bg-slate-50/60 transition-colors text-left"
       >
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style={{ background: "linear-gradient(135deg, #0a156520, #1229b320)", color: "#0a1565" }}>
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style={{ background: "#0a156514", color: "#0a1565" }}>
           {user.name.charAt(0).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
@@ -213,7 +213,7 @@ function StaffPermissionsPanel({ user, permissions, onSave, onDelete }: {
               onClick={handleSave}
               disabled={!isDirty}
               className="text-xs px-4 py-2 rounded-lg font-semibold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: isDirty ? "linear-gradient(135deg, #0a1565, #1229b3)" : "#94a3b8" }}
+              style={{ background: isDirty ? "#0a1565" : "#94a3b8" }}
             >
               Save Changes
             </button>
@@ -396,7 +396,7 @@ export function Settings() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff]/90 backdrop-blur-md -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50">
+      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50">
         <h1 className="flex items-center gap-2" style={{ color: "#0a1565" }}>
           <SettingsIcon className="h-7 w-7" style={{ color: "#16c60c" }} />
           Settings
@@ -474,7 +474,7 @@ export function Settings() {
                   <Button
                     disabled={isSavingProfile}
                     className="rounded-xl text-white px-6"
-                    style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+                    style={{ background: "#0a1565" }}
                     onClick={() => {
                       requestConfirm("Update Profile", "Are you sure you want to permanently save changes to your profile name and email address?", "Save Profile", async () => {
                         await handleUpdateProfile();
@@ -530,7 +530,7 @@ export function Settings() {
                   <Button 
                     disabled={isSavingPass} 
                     className="rounded-xl text-white px-6" 
-                    style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+                    style={{ background: "#0a1565" }}
                     onClick={() => {
                       requestConfirm("Update Password", "Are you sure you want to change your password? Doing so might require you to login again.", "Change Password", async () => {
                         await handleUpdatePassword();
@@ -588,7 +588,7 @@ export function Settings() {
               <Button
                 onClick={() => setIsCreateModalOpen(true)}
                 className="rounded-xl text-white gap-2"
-                style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+                style={{ background: "#0a1565" }}
               >
                 <UserPlus className="w-4 h-4" />Add Staff
               </Button>
@@ -610,7 +610,7 @@ export function Settings() {
                 <div className="divide-y divide-slate-100">
                   {users.filter((u) => u.role === "superadmin").map((u) => (
                     <div key={u.id} className="px-4 sm:px-5 py-3.5 flex items-center gap-3 sm:gap-4">
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)", color: "white" }}>
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm" style={{ background: "#0a1565", color: "white" }}>
                         {u.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -620,7 +620,7 @@ export function Settings() {
                         </div>
                         <p className="text-xs text-slate-400 flex items-center gap-1 truncate"><Mail className="w-3 h-3 shrink-0" />{u.email}</p>
                       </div>
-                      <span className="text-xs px-2.5 py-1 rounded-lg font-semibold shrink-0" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)", color: "white" }}>Superadmin</span>
+                      <span className="text-xs px-2.5 py-1 rounded-lg font-semibold shrink-0" style={{ background: "#0a1565", color: "white" }}>Superadmin</span>
                     </div>
                   ))}
                 </div>
@@ -689,7 +689,7 @@ export function Settings() {
                   </div>
                   <Button 
                     className="rounded-xl text-white gap-2"
-                    style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+                    style={{ background: "#0a1565" }}
                     onClick={() => {
                       if (newCategoryName.trim()) {
                         const opId = crud.startOperation("create", `Adding category "${newCategoryName.trim()}"…`);
@@ -831,7 +831,7 @@ export function Settings() {
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setIsCreateModalOpen(false)}>Cancel</Button>
-            <Button disabled={isCreating} className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={handleCreateStaff}>
+            <Button disabled={isCreating} className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleCreateStaff}>
               {isCreating ? "Creating..." : "Create Staff"}
             </Button>
           </DialogFooter>
@@ -865,7 +865,7 @@ export function Settings() {
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => setConfirmConfig(null)}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={() => {
+            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={() => {
               if (confirmConfig) {
                 confirmConfig.onConfirm();
                 setConfirmConfig(null);
@@ -904,7 +904,7 @@ export function Settings() {
             {unlockError && <p className="text-sm text-red-600">{unlockError}</p>}
             <DialogFooter className="mt-6">
               <Button type="button" variant="outline" className="rounded-xl" onClick={() => { setShowDataUnlockModal(false); setDataInventoryPass(""); setUnlockError(""); }}>Cancel</Button>
-              <Button type="submit" disabled={isUnlocking} className="rounded-xl text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}>
+              <Button type="submit" disabled={isUnlocking} className="rounded-xl text-white" style={{ background: "#0a1565" }}>
                 {isUnlocking ? "Verifying..." : "Unlock Access"}
               </Button>
             </DialogFooter>

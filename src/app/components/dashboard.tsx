@@ -10,7 +10,7 @@ import { useQuickActions } from "./global-actions";
 import { Skeleton } from "./ui/skeleton";
 import { Product } from "../../lib/types";
 import {
-  PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend,
+  ResponsiveContainer, Tooltip, Legend,
   AreaChart, Area, XAxis, YAxis, CartesianGrid
 } from "recharts";
 import { motion } from "motion/react";
@@ -30,12 +30,24 @@ function StatDetailModal({
   items: { label: string; sublabel?: string; badge?: string; badgeColor?: string }[];
   onClose: () => void;
 }) {
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[80vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[80vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
           <h3 className="font-semibold text-slate-900">{title}</h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+          <button onClick={onClose} aria-label="Close" autoFocus className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
             <X className="w-4 h-4 text-slate-500" />
           </button>
         </div>
@@ -78,7 +90,6 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
   // ── Chart Data Calculations ─────────────────────────────────────
   
-  const COLORS = ['#0a1565', '#16c60c', '#0ea5e9', '#7c3aed', '#f59e0b'];
 
   // 2. Movement Trend (Last 7 Days)
   const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -111,7 +122,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       Icon: Package,
       iconBg: "#0a156515",
       iconColor: "#0a1565",
-      onClick: () => {}, // Modal disabled for scalability
+      onClick: undefined as (() => void) | undefined,
     },
     {
       title: "Out of Stock",
@@ -121,7 +132,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       iconBg: "#fff7ed",
       iconColor: "#e05a00",
       valueColor: outOfStock > 0 ? "#e05a00" : undefined,
-      onClick: () => {}, // Modal disabled for scalability
+      onClick: undefined as (() => void) | undefined,
     },
     {
       title: "Total Units",
@@ -130,7 +141,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       Icon: Boxes,
       iconBg: "#f0fff4",
       iconColor: "#0d9904",
-      onClick: () => {}, // Modal disabled for scalability
+      onClick: undefined as (() => void) | undefined,
     },
     {
       title: "Frozen Stock",
@@ -155,7 +166,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff]/90 backdrop-blur-md -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 style={{ color: "#0a1565" }}>Dashboard</h1>
           <p className="text-slate-500 text-sm mt-0.5">
@@ -167,7 +178,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <Button
               onClick={() => quickActions?.openAddStock()}
               className="rounded-xl gap-2 text-white"
-              style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }}
+              style={{ background: "#0a1565" }}
             >
               <Plus className="w-4 h-4" />Add Stock
             </Button>
@@ -176,7 +187,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <Button
               onClick={() => quickActions?.openOutStock()}
               className="rounded-xl gap-2 font-semibold"
-              style={{ background: "linear-gradient(135deg, #16c60c, #0d9904)", color: "#070e42" }}
+              style={{ background: "#16c60c", color: "#070e42" }}
             >
               <ArrowUpRight className="w-4 h-4" />Out Stock
             </Button>
@@ -185,10 +196,10 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <Button
               onClick={() => quickActions?.openFreezeList()}
               variant="outline"
-              className="rounded-xl gap-2 border-purple-200 text-purple-700 hover:bg-purple-50 relative"
+              className="rounded-xl gap-2 border-sky-200 text-sky-800 hover:bg-sky-50 relative"
             >
               <Snowflake className="w-4 h-4" />Freeze List
-              <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center bg-purple-600 text-white">
+              <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center bg-sky-800 text-white">
                 {frozenStocks.length}
               </span>
             </Button>
@@ -213,13 +224,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               <Skeleton className="h-3 w-24" />
             </div>
           ))
-        ) : statCards.map((s) => (
-          <motion.button
-            key={s.title}
-            whileHover={{ y: -4, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)" }}
-            onClick={s.onClick}
-            className="text-left rounded-2xl border border-slate-100 shadow-sm transition-all bg-white group"
-          >
+        ) : statCards.map((s) => {
+          const body = (
             <div className="p-5">
               <div className="flex items-start justify-between">
                 <div className="space-y-0.5 min-w-0 flex-1">
@@ -231,20 +237,35 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                   <s.Icon className="w-5 h-5" style={{ color: s.iconColor }} />
                 </div>
               </div>
-              <div className="mt-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="text-xs font-medium" style={{ color: "#16c60c" }}>View details</span>
-                <ChevronRight className="w-3 h-3" style={{ color: "#16c60c" }} />
-              </div>
+              {s.onClick && (
+                <div className="mt-3 flex items-center gap-1">
+                  <span className="text-xs font-medium text-[#0a7a04]">View list</span>
+                  <ChevronRight className="w-3 h-3 text-[#0a7a04]" aria-hidden="true" />
+                </div>
+              )}
             </div>
-          </motion.button>
-        ))}
+          );
+          return s.onClick ? (
+            <button
+              key={s.title}
+              onClick={s.onClick}
+              className="text-left rounded-2xl border border-slate-200 bg-white transition-colors hover:border-[#c7d5ff]"
+            >
+              {body}
+            </button>
+          ) : (
+            <div key={s.title} className="rounded-2xl border border-slate-200 bg-white">
+              {body}
+            </div>
+          );
+        })}
       </motion.div>
 
       {/* Movement Trend Chart */}
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2, duration: 0.5 }}>
         <Card className="rounded-2xl border-slate-100 shadow-sm overflow-hidden">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold" style={{ color: "#0a1565" }}>Stock Activity Trend (Last 7 Days)</CardTitle>
+            <CardTitle className="text-base font-semibold" style={{ color: "#0a1565" }}>Stock movements per day, last 7 days</CardTitle>
           </CardHeader>
           <CardContent className="h-64 pt-4">
             <ResponsiveContainer width="100%" height="100%">
@@ -266,6 +287,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                   itemStyle={{ fontSize: '12px', fontWeight: 600 }}
                 />
+                <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
                 <Area type="monotone" dataKey="ins" stroke="#0a1565" strokeWidth={3} fillOpacity={1} fill="url(#colorIns)" name="Stock-In" />
                 <Area type="monotone" dataKey="outs" stroke="#16c60c" strokeWidth={3} fillOpacity={1} fill="url(#colorOuts)" name="Stock-Out" />
               </AreaChart>
@@ -333,50 +355,23 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           {/* System overview — clickable items */}
           <Card className="rounded-2xl border-slate-100 shadow-sm">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base" style={{ color: "#0a1565" }}>System Overview</CardTitle>
+              <CardTitle className="text-base" style={{ color: "#0a1565" }}>Records</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Category Pie Chart */}
-              <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={45}
-                      outerRadius={70}
-                      paddingAngle={5}
-                      dataKey="value"
-                    >
-                      {categoryData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip 
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                      itemStyle={{ fontSize: '11px' }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
 
               <div className="space-y-1">
               {[
-                { label: "Customers", value: customers.length, emoji: "👤", page: "customers" },
-                { label: "Suppliers", value: suppliers.length, emoji: "🏭", page: "suppliers" },
-                { label: "Categories", value: categories.length, emoji: "🏷️", page: "settings" },
-                { label: "Total Movements", value: outgoingSales.length, emoji: "📦", page: "reports" },
+                { label: "Customers", value: customers.length, page: "customers" },
+                { label: "Suppliers", value: suppliers.length, page: "suppliers" },
+                { label: "Categories", value: categories.length, page: "settings" },
+                { label: "Stock-out records", value: outgoingSales.length, page: "reports" },
               ].map((item) => (
                 <button
                   key={item.label}
                   onClick={() => item.page && onNavigate?.(item.page)}
                   className={`w-full flex items-center justify-between py-2 px-2 rounded-lg border-b border-slate-100 last:border-0 transition-colors ${item.page ? "hover:bg-slate-50 cursor-pointer" : "cursor-default"}`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span>{item.emoji}</span>
-                    <span className="text-sm text-slate-600">{item.label}</span>
-                  </div>
+                  <span className="text-sm text-slate-600">{item.label}</span>
                   <div className="flex items-center gap-1">
                     <span className="font-semibold text-sm" style={{ color: "#0a1565" }}>{item.value}</span>
                     {item.page && <ChevronRight className="w-3 h-3 text-slate-300" />}
@@ -487,7 +482,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                     <span className="text-xs text-slate-400">{cat.value} part{cat.value !== 1 ? "s" : ""}</span>
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-1.5 mb-2">
-                    <div className="h-1.5 rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #0a1565, #16c60c)" }} />
+                    <div className="h-1.5 rounded-full" style={{ width: `${pct}%`, background: "#0a1565" }} />
                   </div>
                   <p className="text-xs text-slate-400">{pct}%</p>
                 </button>

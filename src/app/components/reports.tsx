@@ -226,7 +226,7 @@ export function Reports() {
   return (
     <div className="space-y-6">
       {/* ── Header ── */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff]/90 backdrop-blur-md -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2" style={{ color: "#0a1565" }}>
             <BarChart3 className="h-7 w-7" style={{ color: "#16c60c" }} />
@@ -240,7 +240,7 @@ export function Reports() {
           <Button variant="outline" className="rounded-xl gap-2 border-slate-200 hover:border-[#0a1565] hover:text-[#0a1565]" onClick={exportToPDF}>
             <FileDown className="w-4 h-4" />PDF
           </Button>
-          <Button className="rounded-xl gap-2 text-white" style={{ background: "linear-gradient(135deg, #0a1565, #1229b3)" }} onClick={exportToExcel}>
+          <Button className="rounded-xl gap-2 text-white" style={{ background: "#0a1565" }} onClick={exportToExcel}>
             <FileDown className="w-4 h-4" />Excel
           </Button>
         </div>
@@ -515,7 +515,7 @@ export function Reports() {
                       <span className="text-xs text-slate-400 shrink-0 ml-2">{items.length} part{items.length !== 1 ? "s" : ""}</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-100">
-                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #0a1565, #16c60c)" }} />
+                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "#0a1565" }} />
                     </div>
                   </div>
                   <span className="text-xs font-semibold text-slate-500 shrink-0 w-14 text-right">{units.toLocaleString()} u</span>

@@ -1,7 +1,7 @@
 import React from "react";
 import {
   LayoutDashboard, Package, Settings, LogOut, Menu, X,
-  BarChart3, Truck, ShoppingCart, ChevronRight, PanelLeftClose, PanelLeftOpen,
+  BarChart3, Truck, ShoppingCart, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { useAuth } from "./auth-context";
 import { cn } from "../../lib/utils";
@@ -51,6 +51,14 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
     superadmin: "Superadmin", manager: "Manager", clerk: "Clerk", viewer: "Viewer",
   };
 
+  // Escape closes the mobile drawer
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onToggle(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onToggle]);
+
   const navigate = (page: string) => {
     onNavigate(page);
     if (window.innerWidth < 1024) onToggle();
@@ -60,7 +68,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
     <>
       {/* Mobile overlay */}
       {isOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden" onClick={onToggle} />
+        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onToggle} aria-hidden="true" />
       )}
 
       {/* Sidebar */}
@@ -71,7 +79,8 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
           isMinimized ? "lg:w-16" : "lg:w-64",
           "w-64"
         )}
-        style={{ background: "linear-gradient(180deg, #070e42 0%, #0a1565 60%, #0b1f6e 100%)" }}
+        style={{ background: "#0a1565" }}
+        aria-label="Main navigation"
       >
         {/* Logo / Branding */}
         <div className={cn("border-b border-white/[0.07]", isMinimized ? "px-2 pt-4 pb-3" : "px-4 pt-5 pb-4")}>
@@ -87,7 +96,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
                 </div>
               )}
             </div>
-            <button onClick={onToggle} className="lg:hidden text-white/40 hover:text-white p-1 rounded-lg hover:bg-white/5">
+            <button onClick={onToggle} aria-label="Close menu" className="lg:hidden text-white/60 hover:text-white p-2 rounded-lg hover:bg-white/5">
               <X className="w-4 h-4" />
             </button>
             {/* Desktop minimize toggle */}
@@ -96,6 +105,8 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
                 onClick={onToggleMinimize}
                 className="hidden lg:flex text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
                 title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+                aria-expanded={true}
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
@@ -109,6 +120,8 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
                 onClick={onToggleMinimize}
                 className="text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
                 title="Expand sidebar"
+                aria-label="Expand sidebar"
+                aria-expanded={false}
               >
                 <PanelLeftOpen className="w-4 h-4" />
               </button>
@@ -126,18 +139,19 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
                 key={link.id}
                 onClick={() => navigate(link.id)}
                 title={isMinimized ? link.label : undefined}
+                aria-label={isMinimized ? link.label : undefined}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "w-full flex items-center gap-3 rounded-xl transition-all duration-150 text-left group",
                   isMinimized ? "px-0 py-2.5 justify-center" : "px-3 py-2.5",
                   isActive
-                    ? "text-[#070e42] font-semibold shadow-lg"
+                    ? "text-[#070e42] font-semibold"
                     : "text-white/60 hover:bg-white/[0.06] hover:text-white"
                 )}
-                style={isActive ? { background: "linear-gradient(135deg, #16c60c, #0d9904)" } : {}}
+                style={isActive ? { background: "#16c60c" } : {}}
               >
                 <Icon className="w-4.5 h-4.5 shrink-0" />
                 {!isMinimized && <span className="text-sm flex-1">{link.label}</span>}
-                {!isMinimized && isActive && <ChevronRight className="w-3.5 h-3.5 opacity-70" />}
               </button>
             );
           })}
@@ -149,18 +163,19 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
               <button
                 onClick={() => navigate("settings")}
                 title={isMinimized ? "Settings" : undefined}
+                aria-label={isMinimized ? "Settings" : undefined}
+                aria-current={currentPage === "settings" ? "page" : undefined}
                 className={cn(
                   "w-full flex items-center gap-3 rounded-xl transition-all duration-150 text-left",
                   isMinimized ? "px-0 py-2.5 justify-center" : "px-3 py-2.5",
                   currentPage === "settings"
-                    ? "text-[#070e42] font-semibold shadow-lg"
+                    ? "text-[#070e42] font-semibold"
                     : "text-white/60 hover:bg-white/[0.06] hover:text-white"
                 )}
-                style={currentPage === "settings" ? { background: "linear-gradient(135deg, #16c60c, #0d9904)" } : {}}
+                style={currentPage === "settings" ? { background: "#16c60c" } : {}}
               >
                 <Settings className="w-4.5 h-4.5 shrink-0" />
                 {!isMinimized && <span className="text-sm flex-1">Settings</span>}
-                {!isMinimized && currentPage === "settings" && <ChevronRight className="w-3.5 h-3.5 opacity-70" />}
               </button>
             </>
           )}
@@ -171,7 +186,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
           {!isMinimized ? (
             <>
               <div className="px-3 py-2.5 rounded-xl bg-white/[0.05] mb-2 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style={{ background: "linear-gradient(135deg, #16c60c20, #16c60c40)" }}>
+                <div className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style={{ background: "#16c60c26" }}>
                   <span className="text-[#16c60c] text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
                 </div>
                 <div className="flex-1 min-w-0">
@@ -191,12 +206,13 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
             </>
           ) : (
             <div className="flex flex-col items-center gap-2">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg, #16c60c20, #16c60c40)" }}>
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "#16c60c26" }}>
                 <span className="text-[#16c60c] text-sm font-bold">{currentUser?.name?.charAt(0).toUpperCase()}</span>
               </div>
               <button
                 onClick={logout}
                 title="Sign Out"
+                aria-label="Sign out"
                 className="text-white/50 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
@@ -209,8 +225,10 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
       {/* Mobile menu button */}
       <button
         onClick={onToggle}
-        className="lg:hidden fixed top-4 left-4 z-30 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg border border-white/10"
-        style={{ background: "linear-gradient(135deg, #0a1565, #070e42)" }}
+        aria-label="Open menu"
+        aria-expanded={isOpen}
+        className="lg:hidden fixed top-4 left-4 z-30 w-11 h-11 rounded-xl flex items-center justify-center shadow-md"
+        style={{ background: "#0a1565" }}
       >
         <Menu className="w-5 h-5 text-white" />
       </button>
