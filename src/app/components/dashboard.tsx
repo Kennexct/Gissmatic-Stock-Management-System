@@ -227,8 +227,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                   <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={28} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
                   <Tooltip cursor={{ fill: "var(--surface-subtle)" }} contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }} />
                   <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="Stock in" fill="var(--success)" radius={[4, 4, 0, 0]} maxBarSize={22} />
-                  <Bar dataKey="Stock out" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="Stock in" fill="var(--success)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+                  <Bar dataKey="Stock out" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
