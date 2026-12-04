@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   Settings as SettingsIcon, User, Bell, Shield,
   Users, UserPlus, Trash2, AlertTriangle, ChevronDown, ChevronUp, Mail, Search, Database,
-  Grid2X2, PlusCircle, Palette
+  Grid2X2, PlusCircle
 } from "./icons";
 import { AppearanceSettings } from "./appearance-settings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -382,17 +382,17 @@ export function Settings() {
     }
   };
 
-  const tabs: { id: SettingsTab; label: string; icon: React.ElementType }[] = [
-    { id: "profile", label: "Profile", icon: User },
-    { id: "appearance", label: "Appearance", icon: Palette },
-    { id: "security", label: "Security", icon: Shield },
-    { id: "notifications", label: "Notifications", icon: Bell },
-    { id: "staff", label: "Staff & Access", icon: Users },
-    { id: "categories", label: "Categories", icon: Grid2X2 },
+  const tabs: { id: SettingsTab; label: string }[] = [
+    { id: "profile", label: "Profile" },
+    { id: "appearance", label: "Appearance" },
+    { id: "security", label: "Security" },
+    { id: "notifications", label: "Notifications" },
+    { id: "staff", label: "Staff & Access" },
+    { id: "categories", label: "Categories" },
   ];
   
   if (currentUser?.role === 'superadmin') {
-    tabs.push({ id: "data_inventory", label: "Data Inventory", icon: Database });
+    tabs.push({ id: "data_inventory", label: "Data Inventory" });
   }
 
   return (
@@ -407,25 +407,32 @@ export function Settings() {
       </div>
 
       {/* Settings layout wrapper */}
-      <div className="flex flex-col md:flex-row gap-6">
+      <div className="flex flex-col md:flex-row gap-4 md:gap-6">
         
-        {/* Left vertical menu */}
-        <div className="w-full md:w-56 shrink-0 flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0">
+        {/* Settings menu: slim text list (vertical on desktop, scrolling row on phones) */}
+        <nav
+          aria-label="Settings sections"
+          className="flex w-full shrink-0 flex-row overflow-x-auto border-b border-border md:w-44 md:flex-col md:overflow-visible md:border-b-0"
+        >
           {tabs.map((tab) => {
-            const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => handleTabClick(tab.id)}
-                className={`flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all whitespace-nowrap shrink-0 md:w-full text-left ${isActive ? "bg-white shadow-sm border border-slate-100 text-primary" : "text-muted-foreground hover:bg-slate-50 hover:text-slate-800"}`}
+                aria-current={isActive ? "page" : undefined}
+                className={`relative flex h-9 shrink-0 items-center whitespace-nowrap px-3 text-left text-[13px] transition-colors md:w-full ${isActive ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
-                <Icon className={`w-4.5 h-4.5 shrink-0 ${isActive ? "text-brand" : "text-muted-foreground"}`} />
-                <span>{tab.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute bg-primary transition-opacity inset-x-0 bottom-0 h-[3px] md:inset-x-auto md:inset-y-0 md:left-0 md:h-auto md:w-[3px] ${isActive ? "opacity-100" : "opacity-0"}`}
+                />
+                {tab.label}
               </button>
             );
           })}
-        </div>
+        </nav>
 
         {/* Tab content area */}
         <div className="flex-1 min-w-0 space-y-5">

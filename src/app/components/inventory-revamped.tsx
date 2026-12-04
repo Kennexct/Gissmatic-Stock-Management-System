@@ -19,6 +19,7 @@ import { useProducts } from "../../lib/hooks/useProducts";
 import { supabase } from "../../lib/supabase";
 import { AddNewProductModal, EditProductModal } from "./inventory-product-modals";
 import { ImportProductsModal } from "./inventory-import-modal";
+import { SerialList } from "./serial-list";
 import { InventoryFilters, InventoryFilterValues, StockStatusBadge } from "./inventory-filters";
 import { replaceParams } from "./use-hash-route";
 
@@ -146,7 +147,7 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
         <div className="flex flex-wrap gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="rounded-xl gap-2 border-slate-200 text-slate-600">
+              <Button variant="outline" size="header" className="border-slate-200 text-slate-600">
                 <Download className="w-4 h-4" /> Export Report
               </Button>
             </DropdownMenuTrigger>
@@ -165,7 +166,8 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
             <Button
               onClick={() => setIsImportOpen(true)}
               variant="outline"
-              className="rounded-xl gap-2 border-slate-200"
+              size="header"
+              className="border-slate-200"
             >
               <Download className="w-4 h-4" />Import
             </Button>
@@ -173,7 +175,8 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
           {canAdd && (
             <Button
               onClick={() => setIsAddOpen(true)}
-              className="rounded-xl gap-2 text-white"
+              size="header"
+              className="text-white"
               style={{ background: "var(--primary)" }}
             >
               <Plus className="w-4 h-4" />Add New Product
@@ -393,20 +396,10 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
                         <motion.div 
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
-                          className="px-6 py-4 pl-[72px]"
+                          className="px-6 py-3.5 pl-[72px]"
                         >
-                          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Serial Numbers in Stock ({product.serialNumbers.length})</p>
-                          {product.serialNumbers.length === 0 ? (
-                            <p className="text-sm text-muted-foreground italic">No serial numbers available.</p>
-                          ) : (
-                            <div className="flex flex-wrap gap-2">
-                              {product.serialNumbers.map((sn, idx) => (
-                                <span key={idx} className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono shadow-sm border" style={{ background: "#ffffff", color: "var(--primary)", borderColor: "var(--border-subtle)" }}>
-                                  {sn}
-                                </span>
-                              ))}
-                            </div>
-                          )}
+                          <p className="mb-1.5 text-[13px] font-semibold text-foreground">Serial numbers in stock ({product.serialNumbers.length})</p>
+                          <SerialList serials={product.serialNumbers} columns="grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" />
                         </motion.div>
                       </TableCell>
                     </TableRow>
@@ -513,18 +506,8 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
                       animate={{ height: "auto", opacity: 1 }}
                       className="mt-1 bg-slate-50 rounded-lg p-3 border border-slate-100"
                     >
-                      <p className="text-xs uppercase font-bold text-muted-foreground mb-2">Serial Numbers ({product.serialNumbers.length})</p>
-                      {product.serialNumbers.length === 0 ? (
-                        <p className="text-xs text-muted-foreground italic">No serial numbers available.</p>
-                      ) : (
-                        <div className="flex flex-wrap gap-1.5">
-                          {product.serialNumbers.map((sn, idx) => (
-                            <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono shadow-sm border bg-white text-primary border-slate-200">
-                              {sn}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      <p className="mb-1 text-[13px] font-semibold text-foreground">Serial numbers in stock ({product.serialNumbers.length})</p>
+                      <SerialList serials={product.serialNumbers} columns="grid-cols-1 min-[420px]:grid-cols-2" />
                     </motion.div>
                   )}
                 </div>

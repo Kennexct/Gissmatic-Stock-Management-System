@@ -237,10 +237,10 @@ export function Reports() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
-          <Button variant="outline" className="rounded-xl gap-2 border-slate-200 hover:border-primary hover:text-primary" onClick={exportToPDF}>
+          <Button variant="outline" size="header" className="border-slate-200 hover:border-primary hover:text-primary" onClick={exportToPDF}>
             <FileDown className="w-4 h-4" />PDF
           </Button>
-          <Button className="rounded-xl gap-2 text-white bg-primary" onClick={exportToExcel}>
+          <Button size="header" className="text-white bg-primary" onClick={exportToExcel}>
             <FileDown className="w-4 h-4" />Excel
           </Button>
         </div>

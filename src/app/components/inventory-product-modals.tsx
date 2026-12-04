@@ -12,6 +12,7 @@ import { Product } from "../../lib/types";
 import { toast } from "sonner";
 import { supabase } from "../../lib/supabase";
 import { escapeLike } from "../../lib/stock";
+import { SerialList } from "./serial-list";
 
 // ── Add New Product Modal ───────────────────────────────────────────
 export function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuccess: () => void }) {
@@ -215,6 +216,7 @@ export function EditProductModal({ product, onClose, onDelete, onSuccess }: { pr
   const crud = useCrudProgress();
   const [name, setName] = useState(product.name);
   const [description, setDescription] = useState(product.description || "");
+  const [showSerials, setShowSerials] = useState(false);
   const [imageUrl, setImageUrl] = useState(product.imageUrl || "");
   const [category, setCategory] = useState(product.category);
   const [supplierName, setSupplierName] = useState(product.supplierName);
@@ -380,15 +382,24 @@ export function EditProductModal({ product, onClose, onDelete, onSuccess }: { pr
               </div>
             </div>
             {product.trackingType === "SN" && product.serialNumbers.length > 0 && (
-              <div className="rounded-xl p-3 border border-slate-100 bg-slate-50/60">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Available Serial Numbers</p>
-                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
-                  {product.serialNumbers.map((sn, idx) => (
-                    <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-white border border-slate-200 text-primary shadow-sm">
-                      {sn}
-                    </span>
-                  ))}
-                </div>
+              <div className="rounded-xl border border-slate-100 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowSerials(!showSerials)}
+                  aria-expanded={showSerials}
+                  aria-controls="edit-product-serials"
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm font-semibold text-foreground transition-colors hover:bg-slate-50"
+                >
+                  Available serial numbers ({product.serialNumbers.length})
+                  {showSerials
+                    ? <ChevronUp className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    : <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+                </button>
+                {showSerials && (
+                  <div id="edit-product-serials" className="max-h-44 overflow-y-auto border-t border-slate-100 px-4 pb-2">
+                    <SerialList serials={product.serialNumbers} columns="grid-cols-1 min-[420px]:grid-cols-2" />
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {
-  UserPlus, Mail, Phone, MapPin, Globe, Calendar, ShoppingCart,
+  UserPlus, ShoppingCart,
   ChevronDown, ChevronUp, AlertTriangle, Search,
 } from "./icons";
 import { Button } from "./ui/button";
@@ -68,7 +68,7 @@ export function Customers() {
           <h1 className="text-primary">Customers</h1>
           <p className="text-muted-foreground text-sm mt-0.5">{customers.length} registered customer{customers.length !== 1 ? "s" : ""}</p>
         </div>
-        <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white bg-primary">
+        <Button onClick={() => setIsAddModalOpen(true)} size="header" className="text-white bg-primary">
           <UserPlus className="w-4 h-4" />Add Customer
         </Button>
       </div>
@@ -107,141 +107,118 @@ export function Customers() {
       </div>
 
       {/* Customer List */}
-      <div className="space-y-3">
+      <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         {filteredCustomers.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm py-16 text-center text-muted-foreground">
-            <ShoppingCart className="w-10 h-10 mx-auto mb-2 opacity-30" />
+          <div className="py-16 text-center text-muted-foreground">
+            <ShoppingCart className="mx-auto mb-2 h-10 w-10 opacity-30" />
             <p>{searchQuery ? `No customers matching "${searchQuery}"` : "No customers yet. Add your first customer."}</p>
           </div>
         ) : (
-          filteredCustomers.map((customer) => {
-            const stats = getCustomerStats(customer.id);
-            const isExpanded = expandedCustomer === customer.id;
-            return (
-              <div key={customer.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-                  {/* Avatar */}
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-primary-soft">
-                    <span className="font-semibold text-base text-primary">
-                      {customer.name.charAt(0).toUpperCase()}
-                    </span>
-                  </div>
-
-                  {/* Main info */}
-                  <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <div>
-                      <p className="font-semibold text-slate-900 truncate">{customer.name}</p>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                        <p className="text-sm text-muted-foreground truncate">{customer.email}</p>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                        <p className="text-sm text-slate-600">{customer.phone}</p>
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                        <p className="text-sm text-muted-foreground">{customer.country || "—"}</p>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                        Since {formatDate(customer.createdAt)}
-                      </p>
-                      {customer.address && (
-                        <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                          {customer.address}
-                        </p>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-slate-200 hover:bg-transparent">
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Country</TableHead>
+                  <TableHead className="hidden lg:table-cell">Customer since</TableHead>
+                  <TableHead className="text-right">Movements</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredCustomers.map((customer) => {
+                  const stats = getCustomerStats(customer.id);
+                  const isExpanded = expandedCustomer === customer.id;
+                  return (
+                    <React.Fragment key={customer.id}>
+                      <TableRow className="border-b border-slate-100">
+                        <TableCell className="py-2.5">
+                          <p className="font-semibold text-slate-900">{customer.name}</p>
+                          <p className="text-xs text-muted-foreground">{customer.email}</p>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-sm text-slate-600">{customer.phone}</TableCell>
+                        <TableCell className="text-sm text-slate-600">{customer.country || "—"}</TableCell>
+                        <TableCell className="hidden whitespace-nowrap text-sm text-slate-600 lg:table-cell">{formatDate(customer.createdAt)}</TableCell>
+                        <TableCell className="text-right text-sm font-semibold tabular-nums text-slate-900">{stats.count}</TableCell>
+                        <TableCell>
+                          {stats.count > 0
+                            ? <Badge variant="success" className="rounded-lg">Active</Badge>
+                            : <span className="text-xs text-muted-foreground">No movements</span>}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-right">
+                          {stats.count > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setExpandedCustomer(isExpanded ? null : customer.id)}
+                              aria-expanded={isExpanded}
+                              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-muted"
+                            >
+                              History
+                              {isExpanded ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setCustomerToDelete(customer)}
+                            aria-label={`Delete ${customer.name}`}
+                            className="inline-flex items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+                          >
+                            Delete
+                          </button>
+                        </TableCell>
+                      </TableRow>
+                      {isExpanded && stats.sales.length > 0 && (
+                        <TableRow className="bg-slate-50/60 hover:bg-slate-50/60">
+                          <TableCell colSpan={7} className="border-b border-slate-100 px-6 py-3">
+                            <p className="mb-2 text-[13px] font-semibold text-foreground">Stock movement history ({stats.count})</p>
+                            <div className="overflow-x-auto rounded-lg border border-slate-100 bg-white">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-white border-b border-slate-100 hover:bg-white">
+                      <TableHead className="text-muted-foreground font-medium text-xs py-2">Date</TableHead>
+                      <TableHead className="text-muted-foreground font-medium text-xs py-2">Product</TableHead>
+                      <TableHead className="text-muted-foreground font-medium text-xs py-2">Part Number</TableHead>
+                      <TableHead className="text-muted-foreground font-medium text-xs py-2">Type</TableHead>
+                      <TableHead className="text-muted-foreground font-medium text-xs py-2 text-right">Qty / SNs</TableHead>
+                      <TableHead className="text-muted-foreground font-medium text-xs py-2">Note</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {stats.sales.map((sale) => (
+                      <TableRow key={sale.id} className="border-b border-slate-100 hover:bg-white transition-colors">
+                        <TableCell className="text-xs text-slate-600 py-2.5">{formatDate(sale.timestamp)}</TableCell>
+                        <TableCell className="text-xs font-medium text-slate-900 py-2.5">{sale.productName}</TableCell>
+                        <TableCell className="text-xs font-mono text-muted-foreground py-2.5">{sale.partNumber}</TableCell>
+                        <TableCell className="text-xs py-2.5">
+                          <span className="px-1.5 py-0.5 rounded text-xs font-semibold"
+                            style={{ background: sale.trackingType === "SN" ? "var(--background)" : "var(--success-soft)", color: sale.trackingType === "SN" ? "var(--primary)" : "var(--success)" }}>
+                            {sale.trackingType}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-xs text-right font-semibold text-slate-900 py-2.5">
+                          {sale.trackingType === "SN"
+                            ? <span className="font-mono">{sale.serialNumbers.length} SN</span>
+                            : sale.quantity}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground py-2.5 max-w-xs truncate">
+                          {sale.note || <span className="text-slate-300">—</span>}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                            </div>
+                          </TableCell>
+                        </TableRow>
                       )}
-                    </div>
-                    <div className="flex items-center gap-3 sm:justify-end">
-                      <div className="text-right">
-                        <p className="font-semibold text-slate-900">{stats.count} movement{stats.count !== 1 ? "s" : ""}</p>
-                      </div>
-                      {stats.count > 0 && (
-                        <Badge variant="success" className="rounded-lg shrink-0">Active</Badge>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    {stats.count > 0 && (
-                      <button
-                        onClick={() => setExpandedCustomer(isExpanded ? null : customer.id)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors text-sm font-medium"
-                      >
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                        History
-                      </button>
-                    )}
-                    <button
-                      onClick={() => setCustomerToDelete(customer)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors text-sm font-medium border border-red-100"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-
-                {/* Movement History (expanded) */}
-                {isExpanded && stats.sales.length > 0 && (
-                  <div className="border-t border-slate-100 bg-slate-50/60 px-4 sm:px-5 py-4">
-                    <p className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                      <ShoppingCart className="w-4 h-4 text-muted-foreground" />
-                      Stock Movement History
-                    </p>
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-white border-b border-slate-100 hover:bg-white">
-                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Date</TableHead>
-                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Product</TableHead>
-                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Part Number</TableHead>
-                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Type</TableHead>
-                            <TableHead className="text-muted-foreground font-medium text-xs py-2 text-right">Qty / SNs</TableHead>
-                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Note</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {stats.sales.map((sale) => (
-                            <TableRow key={sale.id} className="border-b border-slate-100 hover:bg-white transition-colors">
-                              <TableCell className="text-xs text-slate-600 py-2.5">{formatDate(sale.timestamp)}</TableCell>
-                              <TableCell className="text-xs font-medium text-slate-900 py-2.5">{sale.productName}</TableCell>
-                              <TableCell className="text-xs font-mono text-muted-foreground py-2.5">{sale.partNumber}</TableCell>
-                              <TableCell className="text-xs py-2.5">
-                                <span className="px-1.5 py-0.5 rounded text-xs font-semibold"
-                                  style={{ background: sale.trackingType === "SN" ? "var(--background)" : "var(--success-soft)", color: sale.trackingType === "SN" ? "var(--primary)" : "var(--success)" }}>
-                                  {sale.trackingType}
-                                </span>
-                              </TableCell>
-                              <TableCell className="text-xs text-right font-semibold text-slate-900 py-2.5">
-                                {sale.trackingType === "SN"
-                                  ? <span className="font-mono">{sale.serialNumbers.length} SN</span>
-                                  : sale.quantity}
-                              </TableCell>
-                              <TableCell className="text-xs text-muted-foreground py-2.5 max-w-xs truncate">
-                                {sale.note || <span className="text-slate-300">—</span>}
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                    <div className="mt-3 flex justify-end">
-                      <span className="text-sm text-muted-foreground bg-white rounded-xl px-4 py-2 border border-slate-200">
-                        {stats.count} movement{stats.count !== 1 ? "s" : ""}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })
+                    </React.Fragment>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </div>
 

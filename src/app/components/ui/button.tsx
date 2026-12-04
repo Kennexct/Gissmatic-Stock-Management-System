@@ -4,7 +4,7 @@ import { cn } from "../../../lib/utils";
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
-  size?: "default" | "sm" | "lg" | "icon";
+  size?: "default" | "sm" | "lg" | "icon" | "header";
 }
 
 const variants = {
@@ -21,6 +21,8 @@ const sizes = {
   sm: "h-9 rounded-md px-3",
   lg: "h-11 rounded-md px-8",
   icon: "h-10 w-10",
+  /** Page-header actions: compact on desktop, a little taller on touch screens */
+  header: "h-9 gap-1.5 rounded-lg px-3 text-[13px] sm:h-8 [&_svg]:size-3.5",
 };
 
 /** Class names for a button look, for elements that are not a <Button> (links, calendar days). */

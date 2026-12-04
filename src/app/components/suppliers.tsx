@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Plus, Mail, Phone, MapPin, Globe, Calendar, Truck, Search, Pencil } from "./icons";
+import { Plus, Truck, Search, Pencil } from "./icons";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { Card, CardContent } from "./ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "./ui/dialog";
@@ -122,7 +122,8 @@ export function Suppliers() {
         </div>
         <Button
           onClick={() => setIsAddModalOpen(true)}
-          className="rounded-xl gap-2 text-white"
+          size="header"
+          className="text-white"
           style={{ background: "var(--primary)" }}
         >
           <Plus className="w-4 h-4" />Add Supplier
@@ -140,69 +141,53 @@ export function Suppliers() {
         />
       </div>
 
-      {/* Supplier Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+      {/* Supplier List */}
+      <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         {filteredSuppliers.length === 0 ? (
-          <div className="col-span-full bg-white rounded-2xl border border-slate-100 shadow-sm py-16 text-center text-muted-foreground">
-            <Truck className="w-10 h-10 mx-auto mb-2 opacity-20" />
+          <div className="py-16 text-center text-muted-foreground">
+            <Truck className="mx-auto mb-2 h-10 w-10 opacity-20" />
             <p>{searchQuery ? `No suppliers matching "${searchQuery}"` : "No suppliers found. Add your first supplier."}</p>
           </div>
         ) : (
-          filteredSuppliers.map((supplier) => (
-            <Card key={supplier.id} className="rounded-2xl border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: "var(--primary-soft)" }}
-                    >
-                      <span className="font-bold text-primary">
-                        {supplier.name.charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-slate-900">{supplier.name}</p>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />{formatDate(supplier.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => openEdit(supplier)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors hover:shadow-sm border"
-                    style={{ background: "var(--background)", color: "var(--primary)", borderColor: "var(--primary-border)" }}
-                    title="Edit supplier"
-                  >
-                    <Pencil className="w-3 h-3" />Edit
-                  </button>
-                </div>
-
-                <div className="space-y-2 pt-1 border-t border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-sm text-slate-600 truncate">{supplier.email}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-sm text-slate-600">{supplier.phone}</span>
-                  </div>
-                  {supplier.address && (
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                      <span className="text-sm text-slate-600 truncate">{supplier.address}</span>
-                    </div>
-                  )}
-                  {supplier.country && (
-                    <div className="flex items-center gap-2">
-                      <Globe className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                      <span className="text-sm text-slate-600">{supplier.country}</span>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-slate-200 hover:bg-transparent">
+                  <TableHead>Supplier</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead className="hidden xl:table-cell">Address</TableHead>
+                  <TableHead>Country</TableHead>
+                  <TableHead className="hidden lg:table-cell">Added</TableHead>
+                  <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredSuppliers.map((supplier) => (
+                  <TableRow key={supplier.id} className="border-b border-slate-100">
+                    <TableCell className="py-2.5 font-semibold text-slate-900">{supplier.name}</TableCell>
+                    <TableCell className="text-sm">
+                      <a href={`mailto:${supplier.email}`} className="text-primary hover:underline">{supplier.email}</a>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-sm text-slate-600">{supplier.phone}</TableCell>
+                    <TableCell className="hidden max-w-[16rem] truncate text-sm text-slate-600 xl:table-cell" title={supplier.address}>{supplier.address || "—"}</TableCell>
+                    <TableCell className="text-sm text-slate-600">{supplier.country || "—"}</TableCell>
+                    <TableCell className="hidden whitespace-nowrap text-sm text-slate-600 lg:table-cell">{formatDate(supplier.createdAt)}</TableCell>
+                    <TableCell className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(supplier)}
+                        aria-label={`Edit ${supplier.name}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-muted"
+                      >
+                        <Pencil className="h-3 w-3" aria-hidden="true" />Edit
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </div>
 
