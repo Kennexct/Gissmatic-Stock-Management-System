@@ -63,12 +63,12 @@ export function Customers() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-[#f0f5ff] -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-20 lg:pt-8 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-4 border-b border-slate-200/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="lg:sticky lg:top-14 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-1 lg:pt-6 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-2 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ color: "#0a1565" }}>Customers</h1>
-          <p className="text-slate-500 text-sm mt-0.5">{customers.length} registered customer{customers.length !== 1 ? "s" : ""}</p>
+          <h1 style={{ color: "var(--primary)" }}>Customers</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">{customers.length} registered customer{customers.length !== 1 ? "s" : ""}</p>
         </div>
-        <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white" style={{ background: "#0a1565" }}>
+        <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white bg-primary">
           <UserPlus className="w-4 h-4" />Add Customer
         </Button>
       </div>
@@ -76,15 +76,15 @@ export function Customers() {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {[
-          { title: "Total Customers", value: customers.length, Icon: UserPlus, iconBg: "#0a156515", iconColor: "#0a1565" },
-          { title: "Total Movements", value: totalMovements, Icon: ShoppingCart, iconBg: "#fff7ed", iconColor: "#e05a00" },
+          { title: "Total Customers", value: customers.length, Icon: UserPlus, iconBg: "var(--primary-soft)", iconColor: "var(--primary)" },
+          { title: "Total Movements", value: totalMovements, Icon: ShoppingCart, iconBg: "var(--warning-soft)", iconColor: "var(--warning)" },
         ].map((stat) => (
           <Card key={stat.title} className="rounded-2xl border-slate-100 shadow-sm">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-500 text-sm">{stat.title}</p>
-                  <p className="font-semibold text-xl mt-0.5" style={{ color: "#0a1565" }}>{stat.value}</p>
+                  <p className="text-muted-foreground text-sm">{stat.title}</p>
+                  <p className="font-semibold text-xl mt-0.5 text-primary">{stat.value}</p>
                 </div>
                 <div className="p-2.5 rounded-xl" style={{ background: stat.iconBg }}>
                   <stat.Icon className="w-5 h-5" style={{ color: stat.iconColor }} />
@@ -97,7 +97,7 @@ export function Customers() {
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search by name, email, phone or country…"
           value={searchQuery}
@@ -109,7 +109,7 @@ export function Customers() {
       {/* Customer List */}
       <div className="space-y-3">
         {filteredCustomers.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm py-16 text-center text-slate-400">
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm py-16 text-center text-muted-foreground">
             <ShoppingCart className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p>{searchQuery ? `No customers matching "${searchQuery}"` : "No customers yet. Add your first customer."}</p>
           </div>
@@ -121,8 +121,8 @@ export function Customers() {
               <div key={customer.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                   {/* Avatar */}
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#0a156515" }}>
-                    <span className="font-semibold text-base" style={{ color: "#0a1565" }}>
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-primary-soft">
+                    <span className="font-semibold text-base text-primary">
                       {customer.name.charAt(0).toUpperCase()}
                     </span>
                   </div>
@@ -132,28 +132,28 @@ export function Customers() {
                     <div>
                       <p className="font-semibold text-slate-900 truncate">{customer.name}</p>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <p className="text-sm text-slate-500 truncate">{customer.email}</p>
+                        <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        <p className="text-sm text-muted-foreground truncate">{customer.email}</p>
                       </div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <Phone className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                         <p className="text-sm text-slate-600">{customer.phone}</p>
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <p className="text-sm text-slate-500">{customer.country || "—"}</p>
+                        <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        <p className="text-sm text-muted-foreground">{customer.country || "—"}</p>
                       </div>
                     </div>
                     <div>
-                      <p className="text-sm text-slate-500 flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                      <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
                         Since {formatDate(customer.createdAt)}
                       </p>
                       {customer.address && (
-                        <p className="text-sm text-slate-500 flex items-center gap-1.5 mt-0.5 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5 truncate">
+                          <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                           {customer.address}
                         </p>
                       )}
@@ -192,19 +192,19 @@ export function Customers() {
                 {isExpanded && stats.sales.length > 0 && (
                   <div className="border-t border-slate-100 bg-slate-50/60 px-4 sm:px-5 py-4">
                     <p className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                      <ShoppingCart className="w-4 h-4 text-slate-400" />
+                      <ShoppingCart className="w-4 h-4 text-muted-foreground" />
                       Stock Movement History
                     </p>
                     <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-white border-b border-slate-100 hover:bg-white">
-                            <TableHead className="text-slate-500 font-medium text-xs py-2">Date</TableHead>
-                            <TableHead className="text-slate-500 font-medium text-xs py-2">Product</TableHead>
-                            <TableHead className="text-slate-500 font-medium text-xs py-2">Part Number</TableHead>
-                            <TableHead className="text-slate-500 font-medium text-xs py-2">Type</TableHead>
-                            <TableHead className="text-slate-500 font-medium text-xs py-2 text-right">Qty / SNs</TableHead>
-                            <TableHead className="text-slate-500 font-medium text-xs py-2">Note</TableHead>
+                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Date</TableHead>
+                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Product</TableHead>
+                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Part Number</TableHead>
+                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Type</TableHead>
+                            <TableHead className="text-muted-foreground font-medium text-xs py-2 text-right">Qty / SNs</TableHead>
+                            <TableHead className="text-muted-foreground font-medium text-xs py-2">Note</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -212,10 +212,10 @@ export function Customers() {
                             <TableRow key={sale.id} className="border-b border-slate-100 hover:bg-white transition-colors">
                               <TableCell className="text-xs text-slate-600 py-2.5">{formatDate(sale.timestamp)}</TableCell>
                               <TableCell className="text-xs font-medium text-slate-900 py-2.5">{sale.productName}</TableCell>
-                              <TableCell className="text-xs font-mono text-slate-500 py-2.5">{sale.partNumber}</TableCell>
+                              <TableCell className="text-xs font-mono text-muted-foreground py-2.5">{sale.partNumber}</TableCell>
                               <TableCell className="text-xs py-2.5">
                                 <span className="px-1.5 py-0.5 rounded text-xs font-semibold"
-                                  style={{ background: sale.trackingType === "SN" ? "#f0f5ff" : "#f0fff4", color: sale.trackingType === "SN" ? "#0a1565" : "#0d6604" }}>
+                                  style={{ background: sale.trackingType === "SN" ? "var(--background)" : "var(--success-soft)", color: sale.trackingType === "SN" ? "var(--primary)" : "var(--success)" }}>
                                   {sale.trackingType}
                                 </span>
                               </TableCell>
@@ -224,7 +224,7 @@ export function Customers() {
                                   ? <span className="font-mono">{sale.serialNumbers.length} SN</span>
                                   : sale.quantity}
                               </TableCell>
-                              <TableCell className="text-xs text-slate-500 py-2.5 max-w-xs truncate">
+                              <TableCell className="text-xs text-muted-foreground py-2.5 max-w-xs truncate">
                                 {sale.note || <span className="text-slate-300">—</span>}
                               </TableCell>
                             </TableRow>
@@ -233,7 +233,7 @@ export function Customers() {
                       </Table>
                     </div>
                     <div className="mt-3 flex justify-end">
-                      <span className="text-sm text-slate-500 bg-white rounded-xl px-4 py-2 border border-slate-200">
+                      <span className="text-sm text-muted-foreground bg-white rounded-xl px-4 py-2 border border-slate-200">
                         {stats.count} movement{stats.count !== 1 ? "s" : ""}
                       </span>
                     </div>
@@ -275,7 +275,7 @@ export function Customers() {
           </div>
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => { setIsAddModalOpen(false); setFormData({ name: "", email: "", phone: "", address: "", country: "" }); }}>Cancel</Button>
-            <Button className="rounded-xl text-white" style={{ background: "#0a1565" }} onClick={handleAddCustomer}>Add Customer</Button>
+            <Button className="rounded-xl text-white bg-primary" onClick={handleAddCustomer}>Add Customer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

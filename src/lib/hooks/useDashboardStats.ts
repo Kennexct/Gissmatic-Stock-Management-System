@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../supabase';
+import { LOW_STOCK_LIMIT } from './useProducts';
 
 export function useDashboardStats() {
   const [totalParts, setTotalParts] = useState(0);
   const [outOfStock, setOutOfStock] = useState(0);
+  const [lowStock, setLowStock] = useState(0);
   const [totalUnits, setTotalUnits] = useState(0);
   const [categoryData, setCategoryData] = useState<{name: string, value: number}[]>([]);
   const [lowStockProducts, setLowStockProducts] = useState<any[]>([]);
@@ -20,8 +22,11 @@ export function useDashboardStats() {
       const { count: outCount } = await supabase.from('products').select('*', { count: 'exact', head: true }).eq('quantity', 0);
       setOutOfStock(outCount || 0);
 
+      const { count: lowCount } = await supabase.from('products').select('*', { count: 'exact', head: true }).gt('quantity', 0).lt('quantity', LOW_STOCK_LIMIT);
+      setLowStock(lowCount || 0);
+
       // Get low stock products for the list (e.g. quantity < 5)
-      const { data: lowData } = await supabase.from('products').select('id, name, part_number, quantity, tracking_type').lt('quantity', 5).order('quantity', { ascending: true }).limit(10);
+      const { data: lowData } = await supabase.from('products').select('id, name, part_number, quantity, tracking_type').lt('quantity', LOW_STOCK_LIMIT).order('quantity', { ascending: true }).limit(8);
       if (lowData) setLowStockProducts(lowData);
 
       // For Total Units and Category Data, we need a lightweight query or an RPC.
@@ -53,5 +58,5 @@ export function useDashboardStats() {
     fetchStats();
   }, [fetchStats]);
 
-  return { totalParts, outOfStock, totalUnits, categoryData, lowStockProducts, isLoading, refetch: fetchStats };
+  return { totalParts, outOfStock, lowStock, totalUnits, categoryData, lowStockProducts, isLoading, refetch: fetchStats };
 }

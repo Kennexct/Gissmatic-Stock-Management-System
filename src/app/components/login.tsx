@@ -71,7 +71,7 @@ export function Login() {
       {/* Left brand panel */}
       <div
         className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden"
-        style={{ background: "#0a1565" }}
+        style={{ background: "var(--primary)" }}
       >
 
         {/* Logo */}
@@ -84,7 +84,7 @@ export function Login() {
           <div className="space-y-4">
             <h2 className="text-white font-semibold leading-tight" style={{ fontSize: "2.5rem" }}>
               Smart Inventory.<br />
-              <span style={{ color: "#16c60c" }}>Total Control.</span>
+              <span style={{ color: "var(--brand)" }}>Total Control.</span>
             </h2>
             <p className="text-white/60 text-lg leading-relaxed max-w-sm">
               Track stock, manage suppliers, record sales, and generate live reports — all in one powerful platform.
@@ -99,7 +99,7 @@ export function Login() {
               { label: "PDF / Excel Export", Icon: FileSpreadsheet },
             ].map((f) => (
               <div key={f.label} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 border border-white/15">
-                <f.Icon className="w-4 h-4 text-[#16c60c] shrink-0" aria-hidden="true" />
+                <f.Icon className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
                 <span className="text-white/80 text-sm">{f.label}</span>
               </div>
             ))}
@@ -110,7 +110,7 @@ export function Login() {
       </div>
 
       {/* Right login panel */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 bg-[#f0f5ff]">
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 bg-background">
         <div className="w-full max-w-md space-y-7">
           {/* Mobile logo */}
           <div className="flex items-center gap-3 lg:hidden">
@@ -118,14 +118,14 @@ export function Login() {
               <img src={logoImage} alt="GISSMATIC" className="w-full h-full object-cover" />
             </div>
             <div>
-              <p className="font-semibold text-[#0a1565]">GISSMATIC</p>
-              <p className="text-slate-400 text-xs">Automatisierung</p>
+              <p className="font-semibold text-primary">GISSMATIC</p>
+              <p className="text-muted-foreground text-xs">Automatisierung</p>
             </div>
           </div>
 
           <div className="space-y-1.5">
             <h1 className="text-slate-900" style={{ fontSize: "1.75rem", fontWeight: 600 }}>Welcome back</h1>
-            <p className="text-slate-500">Sign in to access your inventory system</p>
+            <p className="text-muted-foreground">Sign in to access your inventory system</p>
           </div>
 
           {!needsSetupMode ? (
@@ -133,14 +133,14 @@ export function Login() {
               <div className="space-y-1.5">
                 <Label htmlFor="email" className="text-slate-700">Email address</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="you@company.com"
                     value={email}
                     onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                    className="pl-10 h-11 bg-white border-slate-200 rounded-xl focus:border-[#0a1565]"
+                    className="pl-10 h-11 bg-white border-slate-200 rounded-xl focus:border-primary"
                   />
                 </div>
               </div>
@@ -148,16 +148,16 @@ export function Login() {
               <div className="space-y-1.5">
                 <Label htmlFor="password" className="text-slate-700">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                    className="pl-10 pr-10 h-11 bg-white border-slate-200 rounded-xl focus:border-[#0a1565]"
+                    className="pl-10 pr-10 h-11 bg-white border-slate-200 rounded-xl focus:border-primary"
                   />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-slate-600">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
@@ -173,7 +173,7 @@ export function Login() {
                 type="submit"
                 disabled={isLoading}
                 className="w-full h-11 rounded-xl text-white font-semibold transition-all"
-                style={{ background: "#0a1565" }}
+                style={{ background: "var(--primary)" }}
               >
                 {isLoading ? (
                   <div className="flex items-center gap-2">
@@ -193,16 +193,16 @@ export function Login() {
               <div className="space-y-1.5">
                 <Label htmlFor="new-password" className="text-slate-700">New Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="new-password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Minimum 6 characters"
                     value={newPassword}
                     onChange={(e) => { setNewPassword(e.target.value); setError(""); }}
-                    className="pl-10 pr-10 h-11 bg-white border-slate-200 rounded-xl focus:border-[#0a1565]"
+                    className="pl-10 pr-10 h-11 bg-white border-slate-200 rounded-xl focus:border-primary"
                   />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-slate-600">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
@@ -218,7 +218,7 @@ export function Login() {
                 type="submit"
                 disabled={isLoading}
                 className="w-full h-11 rounded-xl font-semibold transition-all"
-                style={{ background: "#16c60c", color: "#070e42" }}
+                style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
               >
                 {isLoading ? "Saving..." : "Save & Continue"}
               </Button>
