@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, Mail, Phone, MapPin, Globe, Calendar, Truck, Search, Pencil } from "lucide-react";
+import { Plus, Mail, Phone, MapPin, Globe, Calendar, Truck, Search, Pencil } from "./icons";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";

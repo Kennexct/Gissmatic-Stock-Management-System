@@ -1,5 +1,5 @@
 import React from "react";
-import { Search, X, AlertTriangle } from "lucide-react";
+import { Search, X, AlertTriangle } from "./icons";
 import { LOW_STOCK_LIMIT } from "../../lib/hooks/useProducts";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
@@ -79,10 +79,10 @@ export function InventoryFilters({ searchInput, onSearchInput, values, categorie
               aria-pressed={active}
               onClick={() => onChange({ status: o.value })}
               className={cn(
-                "min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
+                "min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors sap:rounded-lg sap:font-semibold",
                 active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:border-primary-border hover:bg-primary-soft"
+                  ? "border-primary bg-primary text-primary-foreground sap:bg-primary-soft sap:text-primary"
+                  : "border-border bg-card text-foreground hover:border-primary-border hover:bg-primary-soft sap:border-[var(--sap-button-border)] sap:text-primary sap:hover:border-[var(--sap-button-border)] sap:hover:bg-[#eaecee]"
               )}
             >
               {o.label}
@@ -107,13 +107,13 @@ export function InventoryFilters({ searchInput, onSearchInput, values, categorie
 export function StockStatusBadge({ quantity, className }: { quantity: number; className?: string }) {
   if (quantity === 0) {
     return (
-      <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-strong", className)}>
+      <span data-slot="status-tag" className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-strong", className)}>
         <AlertTriangle className="h-3 w-3" aria-hidden="true" />Out of stock
       </span>
     );
   }
   if (quantity < LOW_STOCK_LIMIT) {
-    return <span className={cn("inline-flex whitespace-nowrap rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning", className)}>Low stock</span>;
+    return <span data-slot="status-tag" className={cn("inline-flex whitespace-nowrap rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning", className)}>Low stock</span>;
   }
-  return <span className={cn("inline-flex whitespace-nowrap rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success", className)}>In stock</span>;
+  return <span data-slot="status-tag" className={cn("inline-flex whitespace-nowrap rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success", className)}>In stock</span>;
 }

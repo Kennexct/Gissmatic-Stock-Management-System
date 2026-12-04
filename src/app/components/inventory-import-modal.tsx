@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from "lucide-react";
+import { FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from "./icons";
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";

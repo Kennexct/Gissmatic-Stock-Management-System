@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   LayoutDashboard, Package, ShoppingCart, Truck, BarChart3, Settings,
   ArrowDownToLine, ArrowUpFromLine, Snowflake,
-} from "lucide-react";
+} from "./icons";
 import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut,
 } from "./ui/command";

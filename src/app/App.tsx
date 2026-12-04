@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./components/auth-context";
 import { GlobalActionsProvider } from "./components/global-actions";
 import { CrudProgressProvider } from "./components/crud-progress";
@@ -11,11 +11,12 @@ import { Suppliers } from "./components/suppliers";
 import { Reports } from "./components/reports";
 import { Customers } from "./components/customers";
 import { Toaster } from "sonner";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "./components/icons";
 import { LandingPage } from "./public/LandingPage";
 import { MotionConfig } from "motion/react";
 import { TopBar } from "./components/top-bar";
 import { useHashRoute, navigateTo, AdminRoute } from "./components/use-hash-route";
+import { applyTheme, getStoredTheme, useActiveTheme } from "../lib/theme";
 
 // ── Error Boundary ──────────────────────────────────────────────────
 // Catches runtime errors in any child component and shows a recovery UI
@@ -162,6 +163,14 @@ const PAGE_TITLES: Record<string, string> = {
 export default function App() {
   const route = useHashRoute();
 
+  // The chosen theme styles the admin app only; the public landing page keeps the brand look.
+  useEffect(() => {
+    applyTheme(route.isAdmin ? getStoredTheme() : "classic", false);
+  }, [route.isAdmin]);
+  // Enterprise theme: SAP Fiori moves with quick fades only, so JS motion drops its slides and springs.
+  const activeTheme = useActiveTheme();
+  const reducedMotion = activeTheme === "sap" ? "always" : "user";
+
   if (!route.isAdmin) {
     return (
       <MotionConfig reducedMotion="user">
@@ -171,7 +180,7 @@ export default function App() {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reducedMotion}>
       <ErrorBoundary>
         <CrudProgressProvider>
           <AuthProvider>

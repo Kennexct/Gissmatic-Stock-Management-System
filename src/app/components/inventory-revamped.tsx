@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Search, Plus, Package2, AlertTriangle, Pencil, ChevronDown, ChevronUp, FileSpreadsheet, Download, Trash2, FileText } from "lucide-react";
+import { Search, Plus, Package2, AlertTriangle, Pencil, ChevronDown, ChevronUp, FileSpreadsheet, Download, Trash2, FileText } from "./icons";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
@@ -138,7 +138,7 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
       {/* Header */}
       <div className="lg:sticky lg:top-14 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-1 lg:pt-6 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-2 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ color: "var(--primary)" }}>Inventory</h1>
+          <h1 className="text-primary">Inventory</h1>
           <p className="text-muted-foreground text-sm mt-0.5">
             {totalCount} part{totalCount !== 1 ? "s" : ""} · {totalStock.toLocaleString()} total units
           </p>
@@ -362,13 +362,13 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
                           className="inline-flex items-center justify-end w-full gap-1.5 whitespace-nowrap font-semibold tabular-nums cursor-pointer hover:opacity-80 transition-opacity"
                           aria-expanded={expandedRowId === product.id}
                           aria-label={`${product.serialNumbers.length} serial numbers, show list`}
-                          style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}
+                          style={{ color: isOutOfStock ? "var(--danger)" : "var(--figure, var(--primary))" }}
                         >
                           {product.serialNumbers.length} SN
                           {expandedRowId === product.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </button>
                       ) : (
-                        <span className="font-semibold" style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}>
+                        <span className="font-semibold" style={{ color: isOutOfStock ? "var(--danger)" : "var(--figure, var(--primary))" }}>
                           {product.quantity}
                         </span>
                       )}
@@ -380,7 +380,7 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
                       <button
                         onClick={() => setEditProduct(product)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border hover:shadow-sm"
-                        style={{ background: "var(--background)", color: "var(--primary)", borderColor: "var(--primary-border)" }}
+                        style={{ background: "var(--row-action-bg, var(--background))", color: "var(--primary)", borderColor: "var(--row-action-border, var(--primary-border))" }}
                         title="Edit product"
                       >
                         <Pencil className="h-3 w-3" />Edit
@@ -492,13 +492,13 @@ export function Inventory({ routeParams }: { routeParams?: URLSearchParams }) {
                             <button
                               onClick={() => setExpandedRowId(expandedRowId === product.id ? null : product.id)}
                               className="text-xs font-bold inline-flex items-center gap-1 hover:opacity-80"
-                              style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}
+                              style={{ color: isOutOfStock ? "var(--danger)" : "var(--figure, var(--primary))" }}
                             >
                               {product.serialNumbers.length} SN
                               {expandedRowId === product.id ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                             </button>
                           ) : (
-                            <span className="text-xs font-bold" style={{ color: isOutOfStock ? "var(--danger)" : "var(--primary)" }}>
+                            <span className="text-xs font-bold" style={{ color: isOutOfStock ? "var(--danger)" : "var(--figure, var(--primary))" }}>
                               {product.quantity}
                             </span>
                           )}

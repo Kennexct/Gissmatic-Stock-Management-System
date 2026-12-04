@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   UserPlus, Mail, Phone, MapPin, Globe, Calendar, ShoppingCart,
   ChevronDown, ChevronUp, AlertTriangle, Search,
-} from "lucide-react";
+} from "./icons";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -65,7 +65,7 @@ export function Customers() {
       {/* Header */}
       <div className="lg:sticky lg:top-14 z-20 bg-background -mx-4 px-4 sm:-mx-5 sm:px-5 lg:-mx-8 lg:px-8 pt-1 lg:pt-6 pb-4 -mt-4 sm:-mt-5 lg:-mt-8 mb-2 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ color: "var(--primary)" }}>Customers</h1>
+          <h1 className="text-primary">Customers</h1>
           <p className="text-muted-foreground text-sm mt-0.5">{customers.length} registered customer{customers.length !== 1 ? "s" : ""}</p>
         </div>
         <Button onClick={() => setIsAddModalOpen(true)} className="rounded-xl gap-2 text-white bg-primary">
@@ -84,9 +84,9 @@ export function Customers() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-muted-foreground text-sm">{stat.title}</p>
-                  <p className="font-semibold text-xl mt-0.5 text-primary">{stat.value}</p>
+                  <p className="font-semibold text-xl mt-0.5 text-primary tabular-nums sap:text-3xl sap:font-normal sap:text-foreground">{stat.value}</p>
                 </div>
-                <div className="p-2.5 rounded-xl" style={{ background: stat.iconBg }}>
+                <div className="p-2.5 rounded-xl sap:hidden!" style={{ background: stat.iconBg }}>
                   <stat.Icon className="w-5 h-5" style={{ color: stat.iconColor }} />
                 </div>
               </div>

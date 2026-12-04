@@ -2,7 +2,7 @@ import React from "react";
 import {
   LayoutDashboard, Package, Settings, LogOut, X,
   BarChart3, Truck, ShoppingCart, PanelLeftClose, PanelLeftOpen,
-} from "lucide-react";
+} from "./icons";
 import { useAuth } from "./auth-context";
 import { adminHref } from "./use-hash-route";
 import { cn } from "../../lib/utils";
@@ -102,7 +102,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
           collapsed ? "justify-center px-0" : "px-3",
           isActive
             ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
-            : "text-white/70 hover:bg-sidebar-accent hover:text-white"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
         )}
       >
         <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
@@ -133,12 +133,12 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
         {/* Logo / Branding */}
         <div className={cn("flex items-center justify-between border-b border-sidebar-border", collapsed ? "flex-col gap-2 px-2 py-3" : "px-4 py-4")}>
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-white/10">
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-sidebar-border">
               <img src={logoImage} alt="GISSMATIC" className="h-full w-full object-cover" />
             </div>
             {!collapsed && (
               <div>
-                <p className="text-sm font-semibold tracking-wide text-white">GISSMATIC</p>
+                <p className="text-sm font-semibold tracking-wide text-sidebar-foreground">GISSMATIC</p>
                 <p className="text-xs text-brand">Automatisierung</p>
               </div>
             )}
@@ -146,13 +146,13 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
           <button
             onClick={onToggle}
             aria-label="Close menu"
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-white/70 hover:bg-sidebar-accent hover:text-white lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground lg:hidden"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
           <button
             onClick={onToggleMinimize}
-            className="hidden h-10 w-10 items-center justify-center rounded-xl text-white/60 transition-colors hover:bg-sidebar-accent hover:text-white lg:flex"
+            className="hidden h-10 w-10 items-center justify-center rounded-xl text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground lg:flex"
             title={isMinimized ? "Expand sidebar" : "Collapse sidebar"}
             aria-label={isMinimized ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!isMinimized}
@@ -176,8 +176,8 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
                 <span className="text-sm font-bold text-brand">{initial}</span>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-white">{currentUser?.name}</p>
-                <p className="text-xs text-white/70">{roleLabel[currentUser?.role || "viewer"]}</p>
+                <p className="truncate text-sm font-medium text-sidebar-foreground">{currentUser?.name}</p>
+                <p className="text-xs text-sidebar-foreground/70">{roleLabel[currentUser?.role || "viewer"]}</p>
               </div>
             </div>
           ) : (
@@ -193,7 +193,7 @@ export function Sidebar({ currentPage, onNavigate, isOpen, onToggle, isMinimized
             title={collapsed ? "Sign out" : undefined}
             aria-label={collapsed ? "Sign out" : undefined}
             className={cn(
-              "flex min-h-11 w-full items-center gap-3 rounded-xl text-white/70 transition-colors hover:bg-sidebar-accent hover:text-white",
+              "flex min-h-11 w-full items-center gap-3 rounded-xl text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
               collapsed ? "justify-center" : "px-3"
             )}
           >

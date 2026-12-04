@@ -10,6 +10,9 @@
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
       <meta name="theme-color" content="#0a1565" />
       <title>Gissmatic Stock Management System</title>
+      <script>
+        try { var t = localStorage.getItem("gissmatic-theme"); if (t === "sap" && location.hash.indexOf("#admin") === 0) { document.documentElement.setAttribute("data-theme", t); document.querySelector('meta[name="theme-color"]').setAttribute("content", "#ffffff"); } } catch (e) {}
+      </script>
       <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
     </head>
 

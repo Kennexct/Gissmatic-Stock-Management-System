@@ -8,11 +8,11 @@ export interface ButtonProps
 }
 
 const variants = {
-  default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+  default: "bg-primary text-primary-foreground hover:bg-primary-hover sap:font-bold",
   destructive: "bg-destructive text-destructive-foreground hover:bg-danger-strong",
-  outline: "border border-border bg-card hover:bg-muted text-foreground",
+  outline: "border border-border bg-card hover:bg-muted text-foreground sap:border-[var(--sap-button-border)] sap:text-primary sap:font-semibold sap:hover:bg-[#eaecee]",
   secondary: "bg-secondary text-secondary-foreground hover:bg-primary-border",
-  ghost: "hover:bg-muted text-foreground",
+  ghost: "hover:bg-muted text-foreground sap:text-primary sap:font-semibold",
   link: "text-primary underline-offset-4 hover:underline",
 };
 

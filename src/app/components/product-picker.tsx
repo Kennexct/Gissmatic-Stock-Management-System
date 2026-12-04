@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Search, ScanBarcode } from "lucide-react";
+import { Search, ScanBarcode } from "./icons";
 import { searchProducts } from "../../lib/product-search";
 import { Product } from "../../lib/types";
 import { cn } from "../../lib/utils";

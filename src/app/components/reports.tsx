@@ -3,7 +3,7 @@ import {
   FileDown, BarChart3, Search, ScanLine, ArrowUpRight,
   ArrowDownToLine, Sliders, Snowflake, TrendingUp, TrendingDown,
   Calendar, Filter, RefreshCw,
-} from "lucide-react";
+} from "./icons";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -254,15 +254,15 @@ export function Reports() {
           { title: "Frozen",      value: frozenEvents.length,    sub: `${releasedEvents.length} released · ${cancelledEvents.length} cancelled`, Icon: Snowflake, accent: "var(--info)", lightBg: "var(--info-soft)", darkBg: "var(--info)" },
           { title: "Adjustments", value: adjustmentEvents.length, sub: "Manual changes", Icon: Sliders, accent: "var(--purple)", lightBg: "var(--purple-soft)", darkBg: "var(--purple)" },
         ].map((s) => (
-          <Card key={s.title} className="rounded-2xl border-0 shadow-sm overflow-hidden" style={{ background: s.lightBg }}>
+          <Card key={s.title} className="rounded-2xl border-0 shadow-sm overflow-hidden" style={{ background: `var(--tile-bg, ${s.lightBg})` }}>
             <CardContent className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm font-medium" style={{ color: s.accent }}>{s.title}</p>
-                  <p className="font-bold text-2xl mt-0.5 text-slate-900">{s.value}</p>
+                  <p className="text-sm font-medium" style={{ color: `var(--tile-title, ${s.accent})` }}>{s.title}</p>
+                  <p className="font-bold text-2xl mt-0.5 text-slate-900 tabular-nums sap:text-3xl sap:font-normal">{s.value}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{s.sub}</p>
                 </div>
-                <div className="p-2.5 rounded-xl" style={{ background: s.darkBg }}>
+                <div className="p-2.5 rounded-xl sap:hidden!" style={{ background: s.darkBg }}>
                   <s.Icon className="w-5 h-5 text-white" />
                 </div>
               </div>

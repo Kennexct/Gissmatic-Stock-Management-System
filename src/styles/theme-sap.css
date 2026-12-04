@@ -1,0 +1,313 @@
+/*
+ * "Enterprise" theme: an SAP Fiori (Horizon) inspired look.
+ * Turned on by <html data-theme="sap">; the default theme is untouched.
+ * Colors come from the open-source SAP theming base content (Apache-2.0),
+ * see public/fonts/72/LICENSE.txt.
+ */
+
+@custom-variant sap (&:where([data-theme="sap"], [data-theme="sap"] *));
+
+@font-face {
+  font-family: "72";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/72/72-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "72";
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url("/fonts/72/72-Semibold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "72";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/72/72-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "72Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/72/72Mono-Regular.woff2") format("woff2");
+}
+
+[data-theme="sap"] {
+  --font-sans: "72", Arial, Helvetica, sans-serif;
+  /* Part and serial numbers: SAP's own monospace instead of a stock developer font */
+  --font-mono: "72Mono", "72", Consolas, monospace;
+  --sap-shadow-2: 0 0 0 0.0625rem rgb(34 53 72 / 0.48), 0 0.625rem 1.875rem 0 rgb(34 53 72 / 0.25);
+  --sap-shadow-3: 0 0 0 0.0625rem rgb(34 53 72 / 0.48), 0 1rem 4rem 0 rgb(34 53 72 / 0.3);
+  --sap-button-border: #bcc3ca;
+  /* Figures (stock counts, KPI values) are neutral; color is kept for status only */
+  --figure: var(--foreground);
+  /* Row actions are transparent buttons, as in SAP tables */
+  --row-action-bg: transparent;
+  --row-action-border: transparent;
+  /* KPI tiles are white with a grey title; color stays on the figure only when it is a status */
+  --tile-bg: var(--card);
+  --tile-title: var(--muted-foreground);
+  --sap-shadow-0: 0 0 0.125rem 0 rgb(34 53 72 / 0.2), 0 0.125rem 0.25rem 0 rgb(34 53 72 / 0.2);
+  --sap-shadow-1: 0 0 0 0.0625rem rgb(34 53 72 / 0.16), 0 0.125rem 0.5rem 0 rgb(34 53 72 / 0.24);
+  --sap-field-border: #556b81;
+  --sap-field-hover: #0064d9;
+
+  /* Core */
+  --background: #f5f6f7;
+  --foreground: #131e29;
+  --card: #ffffff;
+  --card-foreground: #131e29;
+  --popover: #ffffff;
+  --popover-foreground: #131e29;
+  --primary: #0064d9;
+  --primary-foreground: #ffffff;
+  --primary-hover: #0054b6;
+  --primary-soft: #e3f0ff;
+  --primary-border: #89bfff;
+  --brand: #0064d9;
+  --brand-foreground: #ffffff;
+  --brand-soft: #e3f0ff;
+  --surface-subtle: #f5f9ff;
+  --secondary: #eaecee;
+  --secondary-foreground: #0064d9;
+  --muted: #eff1f2;
+  --muted-foreground: #556b82;
+  --accent: #eaecee;
+  --accent-foreground: #131e29;
+
+  /* Semantic (text colors pass 4.5:1 on white and on the page background) */
+  --success: #256f3a;
+  --success-soft: #f5fae5;
+  --success-border: #a9d4b4;
+  --warning: #a24700;
+  --warning-soft: #fff8d6;
+  --warning-border: #f5c97a;
+  --danger: #aa0808;
+  --danger-strong: #880606;
+  --danger-soft: #ffeaf4;
+  --danger-border: #f8b4c8;
+  --info: #0064d9;
+  --info-strong: #0040b0;
+  --info-soft: #e1f4ff;
+  --info-border: #a6cfff;
+  --purple: #5d36ff;
+  --purple-soft: #f1ecff;
+
+  --destructive: #aa0808;
+  --destructive-foreground: #ffffff;
+  --border: #d9d9d9;
+  --border-subtle: #e5e5e5;
+  --input-background: #ffffff;
+  --switch-background: #788fa6;
+  --ring: #0032a5;
+  --chart-1: #0070f2;
+  --chart-2: #30914c;
+  --chart-3: #c87b00;
+  --chart-4: #df1278;
+  --chart-5: #8b47d7;
+
+  /* Shapes: buttons ~8px, fields 4px, tiles 12px */
+  --radius: 0.5rem;
+  --radius-2xl: 0.75rem;
+
+  /* Side navigation: light, with a blue selection */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #131e29;
+  --sidebar-primary: #e3f0ff;
+  --sidebar-primary-foreground: #0064d9;
+  --sidebar-accent: #eaecee;
+  --sidebar-accent-foreground: #131e29;
+  --sidebar-border: #d9d9d9;
+  --sidebar-ring: #0032a5;
+
+  /* Re-tint the raw Tailwind palettes the screens still use */
+  --color-slate-50: #f5f6f7;
+  --color-slate-100: #eff1f2;
+  --color-slate-200: #e5e5e5;
+  --color-slate-300: #bcc3ca;
+  --color-slate-400: #8396a8;
+  --color-slate-500: #5b7088;
+  --color-slate-600: #475e75;
+  --color-slate-700: #354a5f;
+  --color-slate-800: #223548;
+  --color-slate-900: #131e29;
+  --color-slate-950: #0a1118;
+  --color-indigo-500: #0032a5;
+  --color-sky-500: #0070f2;
+  --color-sky-600: #0064d9;
+  --color-red-50: #ffeaf4;
+  --color-red-100: #ffd6e9;
+  --color-red-400: #f53232;
+  --color-red-500: #e90b0b;
+  --color-red-600: #aa0808;
+  --color-red-700: #880606;
+  --color-green-100: #e8f3ea;
+  --color-green-500: #256f3a;
+  --color-green-600: #256f3a;
+  --color-amber-50: #fff8d6;
+  --color-amber-100: #fff0b3;
+  --color-amber-600: #a24700;
+  --color-amber-700: #8d3e00;
+  --color-yellow-50: #fff8d6;
+  --color-yellow-200: #ffe08a;
+}
+
+/* Page titles are dark in Fiori; blue is kept for actions and links. */
+[data-theme="sap"] :is(h1, h2, h3).text-primary {
+  color: var(--foreground);
+}
+[data-theme="sap"] h1 {
+  font-weight: 700;
+}
+
+/* Input fields: 4px corners, strong outline, blue on hover */
+[data-theme="sap"]
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, button[role="combobox"]).border {
+  border-radius: 0.25rem;
+  border-color: var(--sap-field-border);
+}
+[data-theme="sap"]
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, button[role="combobox"]).border:hover:not(:disabled) {
+  border-color: var(--sap-field-hover);
+}
+
+/* Cards and tiles float on the grey page with a soft shadow instead of a border */
+[data-theme="sap"] :is(.rounded-2xl, .rounded-lg).border.bg-card,
+[data-theme="sap"] :is(.rounded-2xl, .rounded-lg).border.bg-white {
+  border-color: transparent;
+  box-shadow: var(--sap-shadow-0);
+}
+[data-theme="sap"] a.rounded-2xl.border.bg-card:hover,
+[data-theme="sap"] button.rounded-2xl.border.bg-card:hover {
+  box-shadow: var(--sap-shadow-1);
+}
+
+/* Tables: bold dark column headers, light row separators, grey hover */
+[data-theme="sap"] thead th {
+  color: var(--foreground);
+  font-weight: 700;
+}
+[data-theme="sap"] tbody tr {
+  border-color: var(--border-subtle);
+}
+[data-theme="sap"] tbody tr:hover {
+  background-color: #eaecee;
+}
+
+/* Side navigation: selected item gets the blue indicator bar */
+[data-theme="sap"] aside[aria-label="Main navigation"] a[aria-current="page"] {
+  box-shadow: inset 0.1875rem 0 0 var(--sidebar-primary-foreground);
+  font-weight: 700;
+}
+[data-theme="sap"] aside[aria-label="Main navigation"] {
+  border-right: 1px solid var(--sidebar-border);
+}
+
+/* Tables: white column header row and compact (cozy) row height */
+[data-theme="sap"] thead tr {
+  background-color: var(--card);
+  border-bottom-color: var(--border);
+}
+[data-theme="sap"] tbody td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* ── Icons: SAP Horizon glyphs replace Lucide (see app/components/icons.tsx) ── */
+[data-theme="sap"] svg[data-icon-set="lucide"],
+:root:not([data-theme="sap"]) svg[data-icon-set="sap"] {
+  display: none !important;
+}
+
+/* ── Typography: SAP writes labels in sentence case, never wide-tracked caps ── */
+[data-theme="sap"] .uppercase {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* ── Motion: short and plain. Fiori uses quick fades, no zoom or bounce ── */
+[data-theme="sap"] :is([role="dialog"], [role="alertdialog"], [data-slot$="-content"], [data-radix-popper-content-wrapper] > *)[data-state] {
+  animation-duration: 120ms;
+  animation-timing-function: ease-out;
+  --tw-enter-scale: 1;
+  --tw-exit-scale: 1;
+}
+[data-theme="sap"] :is(button, a, input, [role="menuitem"], [role="option"]) {
+  transition-duration: 100ms;
+}
+
+/* ── Dialogs: header bar, content, footer toolbar ── */
+[data-theme="sap"] :is([role="dialog"], [role="alertdialog"]).fixed {
+  border-color: transparent;
+  border-radius: 0.75rem;
+  box-shadow: var(--sap-shadow-3);
+}
+[data-theme="sap"] :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"]) {
+  margin: -1.5rem -1.5rem 0;
+  padding: 1rem 3.5rem 0.875rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+[data-theme="sap"] :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"]) :is(h2, [id$="-title"]) {
+  font-size: 1rem;
+  font-weight: 700;
+}
+[data-theme="sap"] :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
+  margin: 0.5rem -1.5rem -1.5rem;
+  padding: 0.625rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--card);
+  gap: 0.5rem;
+}
+[data-theme="sap"] :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) button {
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+}
+@media (min-width: 640px) {
+  [data-theme="sap"] :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) button {
+    height: 2.5rem;
+    padding-inline: 1rem;
+  }
+}
+[data-theme="sap"] :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
+  background-color: rgb(0 0 0 / 0.3);
+}
+
+/* ── Popovers and menus: borderless, popover shadow ── */
+[data-theme="sap"] [data-slot$="-content"]:is([data-slot^="dropdown"], [data-slot^="popover"], [data-slot^="select"], [data-slot^="context"]),
+[data-theme="sap"] [cmdk-root] {
+  border-color: transparent;
+  border-radius: 0.5rem;
+  box-shadow: var(--sap-shadow-2);
+}
+
+/* ── Forms: SAP labels are quiet grey, the field carries the weight ── */
+[data-theme="sap"] [data-slot="label"] {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+[data-theme="sap"] [data-slot="label"] > span {
+  font-size: 0.875rem;
+}
+[data-theme="sap"] :is(input, textarea)::placeholder {
+  color: #556b82;
+}
+
+/* ── Status tags: squared, not pills ── */
+[data-theme="sap"] [data-slot="status-tag"] {
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.375rem;
+}
+
+/* ── Page and dialog titles: text only, left aligned, no decorative glyph ── */
+[data-theme="sap"] h1 > svg {
+  display: none !important;
+}
+[data-theme="sap"] :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"]) {
+  text-align: left;
+}
