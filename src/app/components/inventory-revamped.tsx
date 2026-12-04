@@ -31,6 +31,7 @@ import { Checkbox } from "./ui/checkbox";
 import { motion } from "motion/react";
 import { useProducts } from "../../lib/hooks/useProducts";
 import { supabase } from "../../lib/supabase";
+import { applyStockChange, escapeLike } from "../../lib/stock";
 
 // ── Add New Product Modal ───────────────────────────────────────────
 function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuccess: () => void }) {
@@ -73,7 +74,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
     if (trackingType === "QTY" && (!addQty || parseInt(addQty) <= 0)) {
       toast.error("Enter a valid quantity"); return;
     }
-    const { data: existing } = await supabase.from('products').select('id').ilike('part_number', form.pn.trim()).single();
+    const { data: existing } = await supabase.from('products').select('id').ilike('part_number', escapeLike(form.pn.trim())).limit(1).maybeSingle();
     if (existing) {
       toast.error("Part number already exists in inventory"); return;
     }
@@ -94,7 +95,7 @@ function AddNewProductModal({ onClose, onSuccess }: { onClose: () => void, onSuc
         crud.failOperation(opId, "Failed to create product");
         return;
       }
-      addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Created", itemName: form.name.trim(), changeDetail: trackingType === "SN" ? `+${addSnList.length} SNs` : `+${qty} QTY` });
+      addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Created", itemName: form.name.trim(), changeDetail: trackingType === "SN" ? `+${addSnList.length} SNs` : `+${qty} QTY` }).catch((err) => console.error(err));
       crud.completeOperation(opId, `"${form.name.trim()}" created`);
       onSuccess();
       onClose();
@@ -279,7 +280,7 @@ function EditProductModal({ product, onClose, onDelete, onSuccess }: { product: 
         action: "Updated",
         itemName: name.trim(),
         changeDetail: "Product details updated",
-      });
+      }).catch((err) => console.error(err));
       crud.completeOperation(opId, `"${name.trim()}" updated`);
       onSuccess();
       onClose();
@@ -543,6 +544,7 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
     const validRows = importData.filter((_, i) => validationResults[i]?.valid);
     const opId = crud.startOperation("create", `Importing ${validRows.length} items…`);
     let successCount = 0;
+    const failures: string[] = [];
 
     for (let i = 0; i < importData.length; i++) {
       if (!validationResults[i].valid) continue;
@@ -554,58 +556,65 @@ function ImportProductsModal({ onClose, onSuccess }: { onClose: () => void, onSu
       const type = String(row["Tracking Type"]).trim().toUpperCase() as "SN" | "QTY";
       const stock = String(row["Stock (QTY or SNs)"]).trim();
 
-      const { data: existing } = await supabase.from('products').select('*').ilike('part_number', pn).single();
-      
-      if (existing) {
-        if (type === "SN") {
-          const newSns = stock.split(/[;,]+/).map(s => s.trim()).filter(Boolean);
-          const existingSns = existing.serial_numbers || [];
-          await supabase.from('products').update({ 
-            serial_numbers: [...existingSns, ...newSns],
-            quantity: existing.quantity + newSns.length
-          }).eq('id', existing.id);
-          addAuditLog({ 
-            userName: currentUser?.name || "System", 
-            userEmail: currentUser?.email || "", 
-            action: "Stock-In", 
-            itemName: existing.name, 
-            changeDetail: `Bulk Import: +${newSns.length} SNs` 
-          });
+      try {
+        const { data: existing, error: lookupError } = await supabase.from('products').select('*').ilike('part_number', escapeLike(pn)).limit(1).maybeSingle();
+        if (lookupError) throw new Error(lookupError.message);
+
+        if (existing) {
+          if (type === "SN") {
+            const newSns = stock.split(/[;,]+/).map(s => s.trim()).filter(Boolean);
+            await applyStockChange(existing.id, { addSerials: newSns });
+            await addAuditLog({
+              userName: currentUser?.name || "System",
+              userEmail: currentUser?.email || "",
+              action: "Stock-In",
+              itemName: existing.name,
+              changeDetail: `Bulk Import: +${newSns.length} SNs`
+            });
+          } else {
+            const qty = parseInt(stock) || 0;
+            await applyStockChange(existing.id, { quantityDelta: qty });
+            await addAuditLog({
+              userName: currentUser?.name || "System",
+              userEmail: currentUser?.email || "",
+              action: "Stock-In",
+              itemName: existing.name,
+              changeDetail: `Bulk Import: +${qty} units`
+            });
+          }
         } else {
-          const qty = parseInt(stock) || 0;
-          await supabase.from('products').update({ quantity: existing.quantity + qty }).eq('id', existing.id);
-          addAuditLog({ 
-            userName: currentUser?.name || "System", 
-            userEmail: currentUser?.email || "", 
-            action: "Stock-In", 
-            itemName: existing.name, 
-            changeDetail: `Bulk Import: +${qty} units` 
+          const sns = type === "SN" ? stock.split(/[;,]+/).map(s => s.trim()).filter(Boolean) : [];
+          const qty = type === "SN" ? sns.length : (parseInt(stock) || 0);
+          const { error: insertError } = await supabase.from('products').insert({
+            part_number: pn,
+            name,
+            category: cat,
+            supplier_name: sup || "N/A",
+            tracking_type: type,
+            quantity: qty,
+            serial_numbers: sns
+          });
+          if (insertError) throw new Error(insertError.message);
+          await addAuditLog({
+            userName: currentUser?.name || "System",
+            userEmail: currentUser?.email || "",
+            action: "Created",
+            itemName: name,
+            changeDetail: `Bulk Import (${type})`
           });
         }
-      } else {
-        const qty = type === "SN" ? stock.split(/[;,]+/).filter(Boolean).length : (parseInt(stock) || 0);
-        const sns = type === "SN" ? stock.split(/[;,]+/).map(s => s.trim()).filter(Boolean) : [];
-        await supabase.from('products').insert({ 
-          part_number: pn, 
-          name, 
-          category: cat, 
-          supplier_name: sup || "N/A", 
-          tracking_type: type, 
-          quantity: qty, 
-          serial_numbers: sns 
-        });
-        addAuditLog({ 
-          userName: currentUser?.name || "System", 
-          userEmail: currentUser?.email || "", 
-          action: "Created", 
-          itemName: name, 
-          changeDetail: `Bulk Import (${type})` 
-        });
+      } catch (err: any) {
+        failures.push(`${pn}: ${err?.message || "failed"}`);
+        continue;
       }
       successCount++;
     }
 
-    crud.completeOperation(opId, `Imported ${successCount} items`);
+    if (failures.length > 0) {
+      crud.failOperation(opId, `Imported ${successCount} items, ${failures.length} failed: ${failures.slice(0, 3).join("; ")}${failures.length > 3 ? "…" : ""}`);
+    } else {
+      crud.completeOperation(opId, `Imported ${successCount} items`);
+    }
     setIsProcessing(false);
     onSuccess();
     onClose();
@@ -898,7 +907,8 @@ export function Inventory() {
                     async () => {
                       const opId = crud.startOperation("delete", `Deleting ${selectedIds.length} items…`);
                       try {
-                        await Promise.all(selectedIds.map(id => supabase.from('products').delete().eq('id', id)));
+                        const { error } = await supabase.from('products').delete().in('id', selectedIds);
+                        if (error) throw new Error(error.message);
                         setSelectedIds([]);
                         crud.completeOperation(opId, `${selectedIds.length} items deleted`);
                         refetch();
@@ -1278,7 +1288,11 @@ export function Inventory() {
               "Delete Product",
               async () => {
                 const opId = crud.startOperation("delete", `Deleting "${p.name}"…`);
-                await supabase.from('products').delete().eq('id', p.id);
+                const { error } = await supabase.from('products').delete().eq('id', p.id);
+                if (error) {
+                  crud.failOperation(opId, `Failed to delete "${p.name}": ${error.message}`);
+                  return;
+                }
                 setEditProduct(null);
                 crud.completeOperation(opId, `"${p.name}" deleted`);
                 refetch();

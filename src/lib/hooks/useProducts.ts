@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../supabase';
 import { Product } from '../types';
+import { escapeLike } from '../stock';
 
 interface UseProductsOptions {
   page: number;
@@ -28,7 +29,9 @@ export function useProducts(options: UseProductsOptions) {
 
       // Apply filters
       if (searchQuery) {
-        query = query.or(`name.ilike.%${searchQuery}%,part_number.ilike.%${searchQuery}%`);
+        // Quote the pattern so commas, brackets and dots in the search text cannot change the filter.
+        const pattern = `%${escapeLike(searchQuery)}%`.replace(/["\\]/g, (ch) => `\\${ch}`);
+        query = query.or(`name.ilike."${pattern}",part_number.ilike."${pattern}"`);
       }
       if (category && category !== 'All') {
         query = query.eq('category', category);

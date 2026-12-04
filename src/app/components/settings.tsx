@@ -269,14 +269,7 @@ export function Settings() {
     if (!currentUser?.email) return;
     
     setIsUnlocking(true);
-    // Use a separate check: verify password by trying to sign in on a secondary client
-    // This avoids logging out the current user session
-    const { error } = await supabase.rpc('verify_user_password', { 
-      email: currentUser.email, 
-      password: dataInventoryPass 
-    }).then(() => ({ error: null })).catch((err) => ({ error: err }));
-
-    // Fallback: just try signInWithPassword (the session is preserved because Supabase refreshes the same user)
+    // Re-check the password by signing in again as the same user (the session stays the same user).
     const { data, error: signInError } = await supabase.auth.signInWithPassword({ 
       email: currentUser.email, 
       password: dataInventoryPass 
@@ -356,7 +349,7 @@ export function Settings() {
     
     setIsCreating(true);
     const opId = crud.startOperation("create", `Creating "${staffForm.name}"…`);
-    const result = await addUser(staffForm);
+    const result = await addUser(staffForm.email.trim(), staffForm.name.trim(), staffForm.role);
     setIsCreating(false);
 
     if (result.success) {
@@ -375,12 +368,17 @@ export function Settings() {
     }
   };
 
-  const handleDeleteUser = () => {
+  const handleDeleteUser = async () => {
     if (!userToDelete) return;
-    const opId = crud.startOperation("delete", `Removing "${userToDelete.name}"…`);
-    deleteUser(userToDelete.id);
-    crud.completeOperation(opId, `"${userToDelete.name}" removed`);
+    const target = userToDelete;
     setUserToDelete(null);
+    const opId = crud.startOperation("delete", `Removing "${target.name}"…`);
+    try {
+      await deleteUser(target.id);
+      crud.completeOperation(opId, `"${target.name}" removed`);
+    } catch (err: any) {
+      crud.failOperation(opId, err?.message || "Failed to remove staff");
+    }
   };
 
   const tabs: { id: SettingsTab; label: string; icon: React.ElementType }[] = [

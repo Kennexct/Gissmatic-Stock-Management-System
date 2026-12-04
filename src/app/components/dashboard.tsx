@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   Package, AlertTriangle, TrendingDown, Boxes, Snowflake,
-  Plus, ArrowUpRight, Clock, Package2, List, ChevronRight, X,
+  Plus, ArrowUpRight, Clock, Package2, List, ChevronRight, X, CheckCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";

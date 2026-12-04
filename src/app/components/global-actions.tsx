@@ -17,6 +17,7 @@ import { useCrudProgress } from "./crud-progress";
 import { toast } from "sonner";
 import { Product, FrozenStock } from "../../lib/types";
 import { supabase } from "../../lib/supabase";
+import { applyStockChange, escapeLike } from "../../lib/stock";
 
 interface QuickActionsContextType {
   openAddStock: () => void;
@@ -91,7 +92,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, description, co
 export function GlobalActionsProvider({ children }: { children: React.ReactNode }) {
   const {
     suppliers, customers, categories,
-    addProduct, addAuditLog, addSupplier, addCustomer, addOutgoingSale,
+    addAuditLog, addSupplier, addCustomer, addOutgoingSale,
     addFrozenStock, releaseFrozenStock, frozenStocks,
     currentUser, addCategory, getUserPermissions,
   } = useAuth();
@@ -164,7 +165,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
     const timer = setTimeout(async () => {
       const { data } = await supabase.from('products')
         .select('*')
-        .ilike('part_number', `%${query}%`)
+        .ilike('part_number', `%${escapeLike(query)}%`)
         .limit(10);
       if (data) {
         setProductSuggestions(data.map((db: any) => ({
@@ -195,7 +196,7 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
     const exactMatch = productSuggestions.find(p => p.partNumber.toLowerCase() === pn.toLowerCase().trim());
     if (exactMatch) return exactMatch;
     
-    const { data } = await supabase.from('products').select('*').ilike('part_number', pn.trim()).single();
+    const { data } = await supabase.from('products').select('*').ilike('part_number', escapeLike(pn.trim())).maybeSingle();
     if (data) {
       return { id: data.id, partNumber: data.part_number, name: data.name, trackingType: data.tracking_type, quantity: data.quantity, serialNumbers: data.serial_numbers || [], category: data.category, supplierName: data.supplier_name, lastUpdated: data.last_updated } as Product;
     }
@@ -302,19 +303,19 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
       if (dup) { toast.error(`SN "${dup}" already exists`); return; }
       const opId = crud.startOperation("stock-in", `Adding ${addSnList.length} SN(s)…`);
       try {
-        await supabase.from('products').update({ serial_numbers: [...addFoundProduct.serialNumbers, ...addSnList], quantity: addFoundProduct.quantity + addSnList.length }).eq('id', addFoundProduct.id);
+        await applyStockChange(addFoundProduct.id, { addSerials: addSnList });
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Stock-In", itemName: addFoundProduct.name, changeDetail: `+${addSnList.length} SN${addSnList.length > 1 ? "s" : ""}: ${addSnList.join(", ")}`, note: addNote });
         crud.completeOperation(opId, `+${addSnList.length} SN(s) added`);
-      } catch { crud.failOperation(opId, "Failed to add stock"); }
+      } catch (err: any) { crud.failOperation(opId, err?.message || "Failed to add stock"); }
     } else {
       const qty = parseInt(addQty);
       if (isNaN(qty) || qty <= 0) { toast.error("Enter a valid quantity"); return; }
       const opId = crud.startOperation("stock-in", `Adding ${qty} units…`);
       try {
-        await supabase.from('products').update({ quantity: addFoundProduct.quantity + qty }).eq('id', addFoundProduct.id);
+        await applyStockChange(addFoundProduct.id, { quantityDelta: qty });
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Stock-In", itemName: addFoundProduct.name, changeDetail: `+${qty} QTY`, note: addNote });
         crud.completeOperation(opId, `+${qty} units added`);
-      } catch { crud.failOperation(opId, "Failed to add stock"); }
+      } catch (err: any) { crud.failOperation(opId, err?.message || "Failed to add stock"); }
     }
     setIsAddOpen(false);
     resetAdd();
@@ -328,22 +329,22 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
       if (outSelectedSns.length === 0) { toast.error("Select at least one serial number"); return; }
       const opId = crud.startOperation("stock-out", `Moving out ${outSelectedSns.length} SN(s)…`);
       try {
-        await supabase.from('products').update({ serial_numbers: outFoundProduct.serialNumbers.filter((sn) => !outSelectedSns.includes(sn)), quantity: outFoundProduct.quantity - outSelectedSns.length }).eq('id', outFoundProduct.id);
+        await applyStockChange(outFoundProduct.id, { removeSerials: outSelectedSns });
         await addOutgoingSale({ customerId: customer?.id || "", customerName: customer?.name || "—", productId: outFoundProduct.id, productName: outFoundProduct.name, partNumber: outFoundProduct.partNumber, trackingType: "SN", serialNumbers: outSelectedSns, quantity: outSelectedSns.length, note: outNote });
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Stock-Out", itemName: outFoundProduct.name, changeDetail: `-${outSelectedSns.length} SN${outSelectedSns.length > 1 ? "s" : ""}: ${outSelectedSns.join(", ")}`, customerName: customer?.name, note: outNote });
         crud.completeOperation(opId, `${outSelectedSns.length} SN(s) moved out`);
-      } catch { crud.failOperation(opId, "Failed to out stock"); }
+      } catch (err: any) { crud.failOperation(opId, err?.message || "Failed to out stock"); }
     } else {
       const qty = parseInt(outQty);
       if (isNaN(qty) || qty <= 0) { toast.error("Enter a valid quantity"); return; }
       if (qty > outFoundProduct.quantity) { toast.error(`Only ${outFoundProduct.quantity} units available`); return; }
       const opId = crud.startOperation("stock-out", `Moving out ${qty} units…`);
       try {
-        await supabase.from('products').update({ quantity: outFoundProduct.quantity - qty }).eq('id', outFoundProduct.id);
+        await applyStockChange(outFoundProduct.id, { quantityDelta: -qty });
         await addOutgoingSale({ customerId: customer?.id || "", customerName: customer?.name || "—", productId: outFoundProduct.id, productName: outFoundProduct.name, partNumber: outFoundProduct.partNumber, trackingType: "QTY", serialNumbers: [], quantity: qty, note: outNote });
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Stock-Out", itemName: outFoundProduct.name, changeDetail: `-${qty} QTY`, customerName: customer?.name, note: outNote });
         crud.completeOperation(opId, `${qty} unit(s) moved out`);
-      } catch { crud.failOperation(opId, "Failed to out stock"); }
+      } catch (err: any) { crud.failOperation(opId, err?.message || "Failed to out stock"); }
     }
     setIsOutOpen(false);
     resetOut();
@@ -356,24 +357,24 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
       if (freezeSelectedSns.length === 0) { toast.error("Select at least one serial number"); return; }
       const opId = crud.startOperation("freeze", `Freezing ${freezeSelectedSns.length} SN(s)…`);
       try {
-        await supabase.from('products').update({ serial_numbers: freezeFoundProduct.serialNumbers.filter((sn) => !freezeSelectedSns.includes(sn)), quantity: freezeFoundProduct.quantity - freezeSelectedSns.length }).eq('id', freezeFoundProduct.id);
+        await applyStockChange(freezeFoundProduct.id, { removeSerials: freezeSelectedSns });
         const customer = freezeCustomerId && freezeCustomerId !== "none" ? customers.find((c) => c.id === freezeCustomerId) : undefined;
         await addFrozenStock({ productId: freezeFoundProduct.id, productName: freezeFoundProduct.name, partNumber: freezeFoundProduct.partNumber, trackingType: "SN", serialNumbers: freezeSelectedSns, quantity: freezeSelectedSns.length, frozenBy: currentUser?.name || "Unknown", frozenByEmail: currentUser?.email || "", customerName: customer?.name || undefined, note: freezeNote || undefined });
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Frozen", itemName: freezeFoundProduct.name, changeDetail: `Frozen ${freezeSelectedSns.length} SN${freezeSelectedSns.length > 1 ? "s" : ""}: ${freezeSelectedSns.join(", ")}`, customerName: customer?.name || undefined, note: freezeNote });
         crud.completeOperation(opId, `${freezeSelectedSns.length} SN(s) frozen`);
-      } catch { crud.failOperation(opId, "Failed to freeze stock"); }
+      } catch (err: any) { crud.failOperation(opId, err?.message || "Failed to freeze stock"); }
     } else {
       const qty = parseInt(freezeQty);
       if (isNaN(qty) || qty <= 0) { toast.error("Enter a valid quantity"); return; }
       if (qty > freezeFoundProduct.quantity) { toast.error(`Only ${freezeFoundProduct.quantity} units available`); return; }
       const opId = crud.startOperation("freeze", `Freezing ${qty} units…`);
       try {
-        await supabase.from('products').update({ quantity: freezeFoundProduct.quantity - qty }).eq('id', freezeFoundProduct.id);
+        await applyStockChange(freezeFoundProduct.id, { quantityDelta: -qty });
         const customer = freezeCustomerId && freezeCustomerId !== "none" ? customers.find((c) => c.id === freezeCustomerId) : undefined;
         await addFrozenStock({ productId: freezeFoundProduct.id, productName: freezeFoundProduct.name, partNumber: freezeFoundProduct.partNumber, trackingType: "QTY", serialNumbers: [], quantity: qty, frozenBy: currentUser?.name || "Unknown", frozenByEmail: currentUser?.email || "", customerName: customer?.name || undefined, note: freezeNote || undefined });
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Frozen", itemName: freezeFoundProduct.name, changeDetail: `Frozen ${qty} QTY`, customerName: customer?.name || undefined, note: freezeNote });
         crud.completeOperation(opId, `${qty} unit(s) frozen`);
-      } catch { crud.failOperation(opId, "Failed to freeze stock"); }
+      } catch (err: any) { crud.failOperation(opId, err?.message || "Failed to freeze stock"); }
     }
     setIsFreezeOpen(false);
     resetFreeze();
@@ -390,14 +391,15 @@ export function GlobalActionsProvider({ children }: { children: React.ReactNode 
         const customer = releaseCustomerId && releaseCustomerId !== "none" ? customers.find((c) => c.id === releaseCustomerId) : undefined;
         const custName = customer?.name || frozen.customerName || "—";
         await addOutgoingSale({ customerId: customer?.id || "", customerName: custName, productId: frozen.productId, productName: frozen.productName, partNumber: frozen.partNumber, trackingType: frozen.trackingType, serialNumbers: frozen.serialNumbers, quantity: frozen.trackingType === "SN" ? frozen.serialNumbers.length : frozen.quantity, note: releaseNote || frozen.note || "" });
+        await releaseFrozenStock(frozen.id, action);
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Released", itemName: frozen.productName, changeDetail: frozen.trackingType === "SN" ? `-${frozen.serialNumbers.length} SNs (released from freeze)` : `-${frozen.quantity} QTY (released from freeze)`, customerName: custName, note: releaseNote || frozen.note });
         crud.completeOperation(opId, `Stock confirmed out`);
       } else {
+        await releaseFrozenStock(frozen.id, action);
         await addAuditLog({ userName: currentUser?.name || "Unknown", userEmail: currentUser?.email || "", action: "Cancelled", itemName: frozen.productName, changeDetail: frozen.trackingType === "SN" ? `Returned ${frozen.serialNumbers.length} SNs to stock` : `Returned ${frozen.quantity} QTY to stock`, note: frozen.note });
         crud.completeOperation(opId, `Stock returned to inventory`);
       }
-      await releaseFrozenStock(frozen.id, action);
-    } catch { crud.failOperation(opId, "Release failed"); }
+    } catch (err: any) { crud.failOperation(opId, err?.message || "Release failed"); }
     setReleasingFrozen(null);
     setReleaseAction(null);
     setReleaseCustomerId("");
